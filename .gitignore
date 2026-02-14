@@ -1,0 +1,5 @@
+.env
+adguard-config/
+certs/
+vaultwarden-rclone-data/
+vw-data/

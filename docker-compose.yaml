@@ -1,0 +1,65 @@
+services:
+  adguardhome:
+    container_name: adguardhome
+    image: adguard/adguardhome
+    ports:
+      - "853:853/tcp"
+      - "853:853/udp"
+    restart: unless-stopped
+    volumes:
+      - ./adguard-config:/opt/adguardhome/conf
+      - ./adguard-work:/opt/adguardhome/work
+      - ./caddy-data:/certs:ro
+    networks:
+      - self-host-network
+
+  caddy:
+    build: .
+    container_name: caddy
+    environment:
+      - ACME_EMAIL=${ACME_EMAIL}
+      - CF_API_TOKEN=${CF_API_TOKEN}
+      - DOMAIN=${DOMAIN}
+    depends_on:
+      - adguardhome
+      - vaultwarden
+    networks:
+      - self-host-network
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - ./caddy-data:/data
+      - ./caddy-config:/config
+  
+  vaultwarden:
+    container_name: vaultwarden
+    environment:
+      - DOMAIN=https://vaultwarden.${DOMAIN}
+      - SIGNUPS_ALLOWED=false
+      - WEBSOCKET_ENABLED=true
+    image: vaultwarden/server:latest
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    volumes:
+      - ./vw-data:/data
+
+  vaultwarden-backup:
+    container_name: vaultwarden-backup
+    environment:
+      - DATA_DIR=/vaultwarden/data
+    image: ttionya/vaultwarden-backup:latest
+    networks:
+      - self-host-network
+    restart: always 
+    volumes:
+      - ./vw-data:/vaultwarden/data/
+      - ./vaultwarden-rclone-data:/config/
+
+networks:
+  self-host-network:
+    driver: bridge
