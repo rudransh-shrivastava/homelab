@@ -2,7 +2,7 @@
     email {$ACME_EMAIL}
 }
 
-*.adguard.{$DOMAIN}, adguard.{$DOMAIN} {
+*.adguard.{$DOMAIN_PRIVATE}, adguard.{$DOMAIN_PRIVATE} {
     tls {
         dns cloudflare {$CF_API_TOKEN}
 	resolvers 1.1.1.1
