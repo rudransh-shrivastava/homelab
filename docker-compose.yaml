@@ -1,28 +1,12 @@
 services:
-  adguardhome:
-    container_name: adguardhome
-    image: adguard/adguardhome
-    ports:
-      - "853:853/tcp"
-      - "853:853/udp"
-    restart: unless-stopped
-    volumes:
-      - ./adguard-config:/opt/adguardhome/conf
-      - ./adguard-work:/opt/adguardhome/work
-      - ./caddy-data:/certs:ro
-    networks:
-      - self-host-network
-
   caddy:
     build: .
     container_name: caddy
-    environment:
-      - ACME_EMAIL=${ACME_EMAIL}
-      - CF_API_TOKEN=${CF_API_TOKEN}
-      - DOMAIN=${DOMAIN}
     depends_on:
-      - adguardhome
       - vaultwarden
+    environment:
+      - TAILNET_DNS_NAME=${TAILNET_DNS_NAME}
+    image: caddy:2.11.3  # built locally
     networks:
       - self-host-network
     ports:
@@ -34,14 +18,27 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile
       - ./caddy-data:/data
       - ./caddy-config:/config
+      - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
+  
+  syncthing:
+    container_name: syncthing
+    image: syncthing/syncthing@sha256:775c4aac486263ca8653055bba7d3061799281974b706695e17bc798da3f4e92  # 2.1.1
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    user: "1000:1000"
+    volumes:
+      - ./syncthing-config:/var/syncthing/config
+      - ./syncthing-data:/var/syncthing
+      - ./brain:/brain
   
   vaultwarden:
     container_name: vaultwarden
     environment:
-      - DOMAIN=https://vaultwarden.${DOMAIN}
-      - SIGNUPS_ALLOWED=false
+      - DOMAIN=https://${TAILNET_DNS_NAME}/vaultwarden
+      - SIGNUPS_ALLOWED=true
       - WEBSOCKET_ENABLED=true
-    image: vaultwarden/server:latest
+    image: vaultwarden/server@sha256:e13c149709c054ce262e24b66a9a25bc436a5956b7e5635e0e3719530f6cfe7f  # 1.36.0
     networks:
       - self-host-network
     restart: unless-stopped
@@ -52,13 +49,56 @@ services:
     container_name: vaultwarden-backup
     environment:
       - DATA_DIR=/vaultwarden/data
-    image: ttionya/vaultwarden-backup:latest
+    image: ttionya/vaultwarden-backup@sha256:fe8f99d3f772e806c9a3b0877a97c92b5e63cf9689fee935469fd155abf22278  # 1.26.9
     networks:
       - self-host-network
     restart: always 
     volumes:
       - ./vw-data:/vaultwarden/data/
       - ./vaultwarden-rclone-data:/config/
+  
+  node-exporter:
+    container_name: node-exporter
+    image: prom/node-exporter:latest
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--path.rootfs=/rootfs"
+        
+  victoriametrics:
+    container_name: victoriametrics
+    image: victoriametrics/victoria-metrics:latest
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    volumes:
+      - ./vm-data:/victoria-metrics-data
+      - ./vm-scrape.yml:/etc/vm/scrape.yml:ro
+    command:
+      - "--promscrape.config=/etc/vm/scrape.yml"
+      - "--storageDataPath=/victoria-metrics-data"
+      - "--retentionPeriod=15"
+
+  grafana:
+    container_name: grafana
+    image: grafana/grafana:latest
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    volumes:
+      - ./grafana-data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+      - GF_SERVER_ROOT_URL=https://${TAILNET_DNS_NAME}/grafana
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true
 
 networks:
   self-host-network:

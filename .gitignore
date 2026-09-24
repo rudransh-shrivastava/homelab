@@ -1,5 +1,9 @@
 .env
 adguard-config/
+brain/
+brawlhalla-sort-tool/
 certs/
 vaultwarden-rclone-data/
 vw-data/
+vm-data/
+grafana-data/

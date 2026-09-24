@@ -1,15 +1,31 @@
-{
-    email {$ACME_EMAIL}
-}
-
-*.adguard.{$DOMAIN_PRIVATE}, adguard.{$DOMAIN_PRIVATE} {
-    tls {
-        dns cloudflare {$CF_API_TOKEN}
-	resolvers 1.1.1.1
+{$TAILNET_DNS_NAME} {
+    handle_path /brawlhalla {
+	reverse_proxy brawlhalla-sort-tool:8080
     }
-    reverse_proxy adguardhome:80
-}
-vaultwarden.{$DOMAIN} {
-    reverse_proxy vaultwarden:80
-    reverse_proxy /notifications/hub vaultwarden:3012
+    handle_path /brawlhalla* {
+	reverse_proxy brawlhalla-sort-tool:8080
+    }
+    handle /syncthing {
+        redir * /syncthing/ permanent
+    }
+    handle /syncthing* {
+	uri strip_prefix /syncthing
+	reverse_proxy syncthing:8384
+    }
+    handle /vaultwarden {
+        redir * /vaultwarden/ permanent
+    }
+    handle /vaultwarden/* {
+        reverse_proxy vaultwarden:80
+    }
+    handle /notifications/hub* {
+        reverse_proxy vaultwarden:3012
+    }
+
+    handle /grafana {
+        redir * /grafana/ permanent
+    }
+    handle /grafana* {
+        reverse_proxy grafana:3000
+    }
 }
