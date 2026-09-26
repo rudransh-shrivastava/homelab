@@ -1,25 +1,9 @@
 {$TAILNET_DNS_NAME} {
     handle_path /brawlhalla {
-	reverse_proxy brawlhalla-sort-tool:8080
+        reverse_proxy brawlhalla-sort-tool:8080
     }
     handle_path /brawlhalla* {
-	reverse_proxy brawlhalla-sort-tool:8080
-    }
-    handle /syncthing {
-        redir * /syncthing/ permanent
-    }
-    handle /syncthing* {
-	uri strip_prefix /syncthing
-	reverse_proxy syncthing:8384
-    }
-    handle /vaultwarden {
-        redir * /vaultwarden/ permanent
-    }
-    handle /vaultwarden/* {
-        reverse_proxy vaultwarden:80
-    }
-    handle /notifications/hub* {
-        reverse_proxy vaultwarden:3012
+        reverse_proxy brawlhalla-sort-tool:8080
     }
 
     handle /grafana {
@@ -27,5 +11,24 @@
     }
     handle /grafana* {
         reverse_proxy grafana:3000
+    }
+
+    handle /notifications/hub* {
+        reverse_proxy vaultwarden:3012
+    }
+
+    handle /syncthing {
+        redir * /syncthing/ permanent
+    }
+    handle /syncthing* {
+        uri strip_prefix /syncthing
+        reverse_proxy syncthing:8384
+    }
+
+    handle /vaultwarden {
+        redir * /vaultwarden/ permanent
+    }
+    handle /vaultwarden/* {
+        reverse_proxy vaultwarden:80
     }
 }

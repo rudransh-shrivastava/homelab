@@ -19,6 +19,56 @@ services:
       - ./caddy-data:/data
       - ./caddy-config:/config
       - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
+
+  firefly-iii:
+    container_name: firefly-iii
+    depends_on:
+      firefly-iii-db:
+        condition: service_healthy
+    environment:
+      - APP_DEBUG=false
+      - APP_ENV=production
+      - APP_KEY=${FIREFLY_APP_KEY}
+      - APP_LOG_LEVEL=notice
+      - APP_URL=http://${TAILNET_DNS_NAME}:11111
+      - AUDIT_LOG_LEVEL=emergency
+      - DB_CONNECTION=mysql
+      - DB_DATABASE=firefly
+      - DB_HOST=firefly-iii-db
+      - DB_PASSWORD=${FIREFLY_DB_PASSWORD}
+      - DB_PORT=3306
+      - DB_USERNAME=firefly
+      - LOG_CHANNEL=stack
+      - TRUSTED_PROXIES=**
+      - TZ=UTC
+    image: fireflyiii/core@sha256:28b35d7c9f8933cdc03db868e5a248d46ae0411af8410f1693fc00a10b51beda  # 6.7.4
+    networks:
+      - self-host-network
+    ports:
+      - "${TAILSCALE_IP}:11111:8080"
+    restart: unless-stopped
+    volumes:
+      - ./firefly-iii/upload:/var/www/html/storage/upload
+
+  firefly-iii-db:
+    container_name: firefly-iii-db
+    environment:
+      - MYSQL_DATABASE=firefly
+      - MYSQL_PASSWORD=${FIREFLY_DB_PASSWORD}
+      - MYSQL_RANDOM_ROOT_PASSWORD=yes
+      - MYSQL_USER=firefly
+    healthcheck:
+      interval: 10s
+      retries: 10
+      start_period: 20s
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      timeout: 5s
+    image: mariadb:11.4@sha256:70cc072b29b4a89ae07abb2d4da2c64678a7f2dfe092751bb51c87d67dc1338b  # 11.4
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    volumes:
+      - ./firefly-iii/db:/var/lib/mysql
   
   syncthing:
     container_name: syncthing
