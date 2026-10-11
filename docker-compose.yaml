@@ -29,8 +29,10 @@ services:
       - APP_DEBUG=false
       - APP_ENV=production
       - APP_KEY=${FIREFLY_APP_KEY}
+      - TZ=Asia/Kolkata
+      - APP_TIMEZONE=Asia/Kolkata
       - APP_LOG_LEVEL=notice
-      - APP_URL=http://${TAILNET_DNS_NAME}:11111
+      - APP_URL=https://${TAILNET_DNS_NAME}:11111
       - AUDIT_LOG_LEVEL=emergency
       - DB_CONNECTION=mysql
       - DB_DATABASE=firefly
@@ -39,8 +41,8 @@ services:
       - DB_PORT=3306
       - DB_USERNAME=firefly
       - LOG_CHANNEL=stack
+      - STATIC_CRON_TOKEN=${STATIC_CRON_TOKEN}
       - TRUSTED_PROXIES=**
-      - TZ=UTC
     image: fireflyiii/core@sha256:28b35d7c9f8933cdc03db868e5a248d46ae0411af8410f1693fc00a10b51beda  # 6.7.4
     networks:
       - self-host-network
@@ -95,7 +97,27 @@ services:
     restart: unless-stopped
     volumes:
       - ./firefly-iii/db:/var/lib/mysql
-  
+
+  firefly-iii-cron:
+    image: alpine:3.22
+    container_name: firefly-iii-cron
+    depends_on:
+      - firefly-iii
+    environment:
+      - STATIC_CRON_TOKEN=${STATIC_CRON_TOKEN}
+      - TZ=Asia/Kolkata
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - |
+        apk add --no-cache tzdata wget && \
+        (ln -snf /usr/share/zoneinfo/$$TZ /etc/localtime || true) && \
+        echo "0 3 * * * wget -qO- http://firefly-iii:8080/api/v1/cron/$$STATIC_CRON_TOKEN; echo" | crontab - && \
+        crond -f -L /dev/stdout
+
   syncthing:
     container_name: syncthing
     image: syncthing/syncthing@sha256:775c4aac486263ca8653055bba7d3061799281974b706695e17bc798da3f4e92  # 2.1.1
