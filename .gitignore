@@ -1,10 +1,2 @@
-.env
-adguard-config/
-brain/
-firefly-iii/
-brawlhalla-sort-tool/
-certs/
-vaultwarden-rclone-data/
-vw-data/
-vm-data/
-grafana-data/
+/.env
+/data/

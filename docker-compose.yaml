@@ -14,9 +14,9 @@ services:
       - "443:443/udp"
     restart: unless-stopped
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
-      - ./caddy-data:/data
-      - ./caddy-config:/config
+      - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile
+      - ./data/caddy/data:/data
+      - ./data/caddy/config:/config
       - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
 
   firefly-iii:
@@ -49,10 +49,10 @@ services:
       - "${TAILSCALE_IP}:11111:8080"
     restart: unless-stopped
     volumes:
-      - ./firefly-iii/upload:/var/www/html/storage/upload
+      - ./data/firefly-iii/upload:/var/www/html/storage/upload
 
   firefly-iii-backup:
-    build: ./firefly-backup
+    build: ./config/firefly-backup
     container_name: firefly-iii-backup
     depends_on:
       firefly-iii-db:
@@ -73,9 +73,9 @@ services:
     volumes:
       - ./.env:/config-src/.env:ro
       - ./docker-compose.yaml:/config-src/docker-compose.yaml:ro
-      - ./firefly-iii/backup:/backup
-      - ./firefly-iii/upload:/data/upload:ro
-      - ./vaultwarden-rclone-data/rclone:/rclone:ro
+      - ./data/firefly-iii/backup:/backup
+      - ./data/firefly-iii/upload:/data/upload:ro
+      - ./data/vaultwarden/rclone:/rclone:ro
 
   firefly-iii-db:
     container_name: firefly-iii-db
@@ -95,7 +95,7 @@ services:
       - self-host-network
     restart: unless-stopped
     volumes:
-      - ./firefly-iii/db:/var/lib/mysql
+      - ./data/firefly-iii/db:/var/lib/mysql
 
   firefly-iii-cron:
     image: alpine:latest
@@ -125,9 +125,9 @@ services:
     restart: unless-stopped
     user: "1000:1000"
     volumes:
-      - ./syncthing-config:/var/syncthing/config
-      - ./syncthing-data:/var/syncthing
-      - ./brain:/brain
+      - ./data/syncthing/config:/var/syncthing/config
+      - ./data/syncthing/data:/var/syncthing
+      - ./data/brain:/brain
   
   vaultwarden:
     container_name: vaultwarden
@@ -140,7 +140,7 @@ services:
       - self-host-network
     restart: unless-stopped
     volumes:
-      - ./vw-data:/data
+      - ./data/vaultwarden/vw-data:/data
 
   vaultwarden-backup:
     container_name: vaultwarden-backup
@@ -151,8 +151,8 @@ services:
       - self-host-network
     restart: always 
     volumes:
-      - ./vw-data:/vaultwarden/data/
-      - ./vaultwarden-rclone-data:/config/
+      - ./data/vaultwarden/vw-data:/vaultwarden/data/
+      - ./data/vaultwarden:/config/
   
   node-exporter:
     container_name: node-exporter
@@ -177,8 +177,8 @@ services:
       - self-host-network
     restart: unless-stopped
     volumes:
-      - ./vm-data:/victoria-metrics-data
-      - ./vm-scrape.yml:/etc/vm/scrape.yml:ro
+      - ./data/victoriametrics:/victoria-metrics-data
+      - ./config/victoriametrics/vm-scrape.yml:/etc/vm/scrape.yml:ro
     command:
       - "--promscrape.config=/etc/vm/scrape.yml"
       - "--storageDataPath=/victoria-metrics-data"
@@ -191,7 +191,7 @@ services:
       - self-host-network
     restart: unless-stopped
     volumes:
-      - ./grafana-data:/var/lib/grafana
+      - ./data/grafana:/var/lib/grafana
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
       - GF_SERVER_ROOT_URL=https://${TAILNET_DNS_NAME}/grafana

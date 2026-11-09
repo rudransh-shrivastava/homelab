@@ -1,11 +1,4 @@
 {$TAILNET_DNS_NAME} {
-    handle_path /brawlhalla {
-        reverse_proxy brawlhalla-sort-tool:8080
-    }
-    handle_path /brawlhalla* {
-        reverse_proxy brawlhalla-sort-tool:8080
-    }
-
     handle /grafana {
         redir * /grafana/ permanent
     }
