@@ -1,6 +1,18 @@
 services:
   caddy:
     container_name: caddy
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 32M
+        reservations:
+          cpus: 0.05
+          memory: 24M
+    mem_limit: 32M
+    mem_reservation: 24M
+    memswap_limit: 48M
     depends_on:
       - vaultwarden
     environment:
@@ -21,6 +33,18 @@ services:
 
   firefly-iii:
     container_name: firefly-iii
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 160M
+        reservations:
+          cpus: 0.05
+          memory: 88M
+    mem_limit: 160M
+    mem_reservation: 88M
+    memswap_limit: 240M
     depends_on:
       firefly-iii-db:
         condition: service_healthy
@@ -54,6 +78,18 @@ services:
   firefly-iii-backup:
     build: ./config/firefly-backup
     container_name: firefly-iii-backup
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 32M
+        reservations:
+          cpus: 0.05
+          memory: 8M
+    mem_limit: 32M
+    mem_reservation: 8M
+    memswap_limit: 48M
     depends_on:
       firefly-iii-db:
         condition: service_healthy
@@ -79,6 +115,18 @@ services:
 
   firefly-iii-db:
     container_name: firefly-iii-db
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 192M
+        reservations:
+          cpus: 0.05
+          memory: 192M
+    mem_limit: 192M
+    mem_reservation: 192M
+    memswap_limit: 288M
     environment:
       - MYSQL_DATABASE=firefly
       - MYSQL_PASSWORD=${FIREFLY_DB_PASSWORD}
@@ -100,6 +148,18 @@ services:
   firefly-iii-cron:
     image: alpine:latest
     container_name: firefly-iii-cron
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 128M
+        reservations:
+          cpus: 0.05
+          memory: 8M
+    mem_limit: 128M
+    mem_reservation: 8M
+    memswap_limit: 192M
     depends_on:
       - firefly-iii
     environment:
@@ -119,6 +179,18 @@ services:
 
   syncthing:
     container_name: syncthing
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 32M
+        reservations:
+          cpus: 0.05
+          memory: 32M
+    mem_limit: 32M
+    mem_reservation: 32M
+    memswap_limit: 48M
     image: syncthing/syncthing:latest
     networks:
       - self-host-network
@@ -131,6 +203,18 @@ services:
   
   vaultwarden:
     container_name: vaultwarden
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 64M
+        reservations:
+          cpus: 0.05
+          memory: 40M
+    mem_limit: 64M
+    mem_reservation: 40M
+    memswap_limit: 96M
     environment:
       - DOMAIN=https://${TAILNET_DNS_NAME}/vaultwarden
       - SIGNUPS_ALLOWED=true
@@ -144,6 +228,18 @@ services:
 
   vaultwarden-backup:
     container_name: vaultwarden-backup
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 32M
+        reservations:
+          cpus: 0.05
+          memory: 16M
+    mem_limit: 32M
+    mem_reservation: 16M
+    memswap_limit: 48M
     environment:
       - DATA_DIR=/vaultwarden/data
     image: ttionya/vaultwarden-backup:latest
@@ -156,6 +252,18 @@ services:
   
   node-exporter:
     container_name: node-exporter
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 32M
+        reservations:
+          cpus: 0.05
+          memory: 16M
+    mem_limit: 32M
+    mem_reservation: 16M
+    memswap_limit: 48M
     image: prom/node-exporter:latest
     networks:
       - self-host-network
@@ -172,6 +280,18 @@ services:
 
   cadvisor:
     container_name: cadvisor
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 64M
+        reservations:
+          cpus: 0.05
+          memory: 32M
+    mem_limit: 64M
+    mem_reservation: 32M
+    memswap_limit: 96M
     image: ghcr.io/google/cadvisor:v0.60.6
     networks:
       - self-host-network
@@ -193,6 +313,18 @@ services:
 
   victoriametrics:
     container_name: victoriametrics
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 192M
+        reservations:
+          cpus: 0.05
+          memory: 152M
+    mem_limit: 192M
+    mem_reservation: 152M
+    memswap_limit: 288M
     image: victoriametrics/victoria-metrics:latest
     networks:
       - self-host-network
@@ -207,6 +339,18 @@ services:
 
   grafana:
     container_name: grafana
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 736M
+        reservations:
+          cpus: 0.05
+          memory: 392M
+    mem_limit: 736M
+    mem_reservation: 392M
+    memswap_limit: 1104M
     image: grafana/grafana:latest
     networks:
       - self-host-network
