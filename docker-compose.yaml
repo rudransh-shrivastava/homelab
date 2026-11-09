@@ -6,7 +6,7 @@ services:
       - vaultwarden
     environment:
       - TAILNET_DNS_NAME=${TAILNET_DNS_NAME}
-    image: caddy:2.11.3  # built locally
+    image: caddy:latest  # built locally
     networks:
       - self-host-network
     ports:
@@ -43,7 +43,7 @@ services:
       - LOG_CHANNEL=stack
       - STATIC_CRON_TOKEN=${STATIC_CRON_TOKEN}
       - TRUSTED_PROXIES=**
-    image: fireflyiii/core@sha256:28b35d7c9f8933cdc03db868e5a248d46ae0411af8410f1693fc00a10b51beda  # 6.7.4
+    image: fireflyiii/core:latest
     networks:
       - self-host-network
     ports:
@@ -91,7 +91,7 @@ services:
       start_period: 20s
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       timeout: 5s
-    image: mariadb:11.4@sha256:70cc072b29b4a89ae07abb2d4da2c64678a7f2dfe092751bb51c87d67dc1338b  # 11.4
+    image: mariadb:latest
     networks:
       - self-host-network
     restart: unless-stopped
@@ -99,7 +99,7 @@ services:
       - ./firefly-iii/db:/var/lib/mysql
 
   firefly-iii-cron:
-    image: alpine:3.22
+    image: alpine:latest
     container_name: firefly-iii-cron
     depends_on:
       - firefly-iii
@@ -120,7 +120,7 @@ services:
 
   syncthing:
     container_name: syncthing
-    image: syncthing/syncthing@sha256:775c4aac486263ca8653055bba7d3061799281974b706695e17bc798da3f4e92  # 2.1.1
+    image: syncthing/syncthing:latest
     networks:
       - self-host-network
     restart: unless-stopped
@@ -136,7 +136,7 @@ services:
       - DOMAIN=https://${TAILNET_DNS_NAME}/vaultwarden
       - SIGNUPS_ALLOWED=true
       - WEBSOCKET_ENABLED=true
-    image: vaultwarden/server@sha256:e13c149709c054ce262e24b66a9a25bc436a5956b7e5635e0e3719530f6cfe7f  # 1.36.0
+    image: vaultwarden/server:latest
     networks:
       - self-host-network
     restart: unless-stopped
@@ -147,7 +147,7 @@ services:
     container_name: vaultwarden-backup
     environment:
       - DATA_DIR=/vaultwarden/data
-    image: ttionya/vaultwarden-backup@sha256:fe8f99d3f772e806c9a3b0877a97c92b5e63cf9689fee935469fd155abf22278  # 1.26.9
+    image: ttionya/vaultwarden-backup:latest
     networks:
       - self-host-network
     restart: always 
