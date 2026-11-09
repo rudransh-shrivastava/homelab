@@ -364,6 +364,99 @@ services:
       - GF_SERVER_ROOT_URL=https://${TAILNET_DNS_NAME}/grafana
       - GF_SERVER_SERVE_FROM_SUB_PATH=true
 
+  vmalert:
+    container_name: vmalert
+    cpus: 0.25
+    deploy:
+      resources:
+        limits:
+          cpus: 0.25
+          memory: 64M
+        reservations:
+          cpus: 0.05
+          memory: 32M
+    mem_limit: 64M
+    mem_reservation: 32M
+    memswap_limit: 96M
+    image: victoriametrics/vmalert:latest
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    depends_on:
+      - victoriametrics
+      - alertmanager
+    volumes:
+      - ./config/alerts/rules.yml:/etc/vmalert/rules.yml:ro
+    command:
+      - "-rule=/etc/vmalert/rules.yml"
+      - "-datasource.url=http://victoriametrics:8428"
+      - "-notifier.url=http://alertmanager:9093"
+      - "-remoteWrite.url=http://victoriametrics:8428"
+      - "-remoteRead.url=http://victoriametrics:8428"
+      - "-evaluationInterval=30s"
+      - "-httpListenAddr=:8080"
+      - "-loggerLevel=INFO"
+
+  alertmanager:
+    container_name: alertmanager
+    cpus: 0.25
+    deploy:
+      resources:
+        limits:
+          cpus: 0.25
+          memory: 64M
+        reservations:
+          cpus: 0.05
+          memory: 32M
+    mem_limit: 64M
+    mem_reservation: 32M
+    memswap_limit: 96M
+    image: prom/alertmanager:latest
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    volumes:
+      - ./config/alertmanager/templates.tmpl:/etc/alertmanager/templates.tmpl:ro
+    command:
+      - |-
+        if [ -n "$$TELEGRAM_BOT_TOKEN" ] && [ -n "$$TELEGRAM_CHAT_ID" ]; then
+          cat > /tmp/alertmanager.yml <<EOF
+        global:
+          resolve_timeout: 5m
+        templates:
+          - /etc/alertmanager/templates.tmpl
+        route:
+          receiver: telegram
+          group_by: ["alertname", "name"]
+          group_wait: 10s
+          group_interval: 5m
+          repeat_interval: 4h
+        receivers:
+          - name: telegram
+            telegram_configs:
+              - bot_token: "$$TELEGRAM_BOT_TOKEN"
+                chat_id: $$TELEGRAM_CHAT_ID
+        EOF
+        else
+          cat > /tmp/alertmanager.yml <<'EOF'
+        global:
+          resolve_timeout: 5m
+        route:
+          receiver: noop
+        receivers:
+          - name: noop
+            webhook_configs:
+              - url: http://127.0.0.1:9
+                send_resolved: true
+        EOF
+          echo "TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID not set; using noop receiver"
+        fi
+        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/tmp/alertmanager
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+
 networks:
   self-host-network:
     driver: bridge

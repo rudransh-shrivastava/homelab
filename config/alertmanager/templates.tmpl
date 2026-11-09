@@ -1,0 +1,5 @@
+{{ define "telegram.default.message" }}
+{{- range .Alerts }}{{ if eq .Status "firing" }}⛔{{ else }}🟢{{ end }} {{ .Labels.name }} - {{ .Labels.alertname }}
+at {{ date "15:04" (tz "Asia/Kolkata" .StartsAt) }} / {{ date "02/01/06" (tz "Asia/Kolkata" .StartsAt) }}
+{{ end }}
+{{- end }}
