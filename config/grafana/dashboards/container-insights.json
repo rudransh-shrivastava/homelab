@@ -677,7 +677,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "decbytes"
+                "value": "bytes"
               }
             ]
           },
@@ -690,7 +690,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "Bps"
+                "value": "binBps"
               }
             ]
           },
@@ -703,7 +703,20 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "Bps"
+                "value": "binBps"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Memory Limit",
+              "scope": "series"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
               }
             ]
           }
@@ -716,7 +729,7 @@
         "y": 20
       },
       "id": 9,
-      "maxPerRow": 6,
+      "maxPerRow": 4,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
@@ -744,7 +757,7 @@
             "uid": "bfscwq92fow74b"
           },
           "editorMode": "code",
-          "expr": "sum(rate(container_cpu_usage_seconds_total{name=\"$container\",cpu=\"total\"}[$__rate_interval]))\n/ count(count(node_cpu_seconds_total{mode=\"idle\"}) by (cpu))",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{name=\"$container\",cpu=\"total\"}[$__rate_interval]))\n/\n(sum(container_spec_cpu_quota{name=\"$container\"}) / sum(container_spec_cpu_period{name=\"$container\"}))",
           "format": "time_series",
           "legendFormat": "CPU",
           "range": true,
@@ -761,6 +774,18 @@
           "legendFormat": "Memory",
           "range": true,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "bfscwq92fow74b"
+          },
+          "editorMode": "code",
+          "expr": "sum(container_spec_memory_limit_bytes{name=\"$container\"})",
+          "format": "time_series",
+          "legendFormat": "Memory Limit",
+          "range": true,
+          "refId": "E"
         },
         {
           "datasource": {
@@ -957,5 +982,5 @@
   "timezone": "browser",
   "title": "Container Insights",
   "uid": "container-insights",
-  "version": 28
+  "version": 31
 }
