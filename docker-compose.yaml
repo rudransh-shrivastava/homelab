@@ -90,7 +90,7 @@ services:
       start_period: 20s
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       timeout: 5s
-    image: mariadb:latest
+    image: mariadb:13.0.2  # pinned; upgrade deliberately
     networks:
       - self-host-network
     restart: unless-stopped

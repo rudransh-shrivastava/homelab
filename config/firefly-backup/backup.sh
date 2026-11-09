@@ -6,11 +6,26 @@ WORK="/backup/${STAMP}"
 mkdir -p "${WORK}"
 
 echo "[backup] ${STAMP}: dumping database ${DB_NAME}"
-mariadb-dump \
+DB_DUMP="${WORK}/firefly-db-${STAMP}.sql"
+if ! mariadb-dump \
     -h "${DB_HOST}" -P "${DB_PORT:-3306}" \
     -u "${DB_USER}" -p"${DB_PASSWORD}" \
     --single-transaction --quick --routines --triggers \
-    "${DB_NAME}" | gzip > "${WORK}/firefly-db-${STAMP}.sql.gz"
+    "${DB_NAME}" > "${DB_DUMP}"; then
+    rm -f "${DB_DUMP}"
+    echo "[backup] ${STAMP}: database dump FAILED" >&2
+    exit 1
+fi
+gzip "${DB_DUMP}"
+
+if ! gzip -t "${WORK}/firefly-db-${STAMP}.sql.gz"; then
+    echo "[backup] ${STAMP}: database dump gzip check FAILED" >&2
+    exit 1
+fi
+if ! zcat "${WORK}/firefly-db-${STAMP}.sql.gz" | tail -n 5 | grep -q 'Dump completed'; then
+    echo "[backup] ${STAMP}: database dump is missing completion marker" >&2
+    exit 1
+fi
 
 echo "[backup] ${STAMP}: archiving uploads"
 tar -czf "${WORK}/firefly-upload-${STAMP}.tar.gz" -C /data upload
