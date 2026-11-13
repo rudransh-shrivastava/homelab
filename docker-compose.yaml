@@ -58,6 +58,58 @@ services:
       - "${TAILSCALE_IP}:8888:8080"
     restart: unless-stopped
 
+  calibre-web:
+    container_name: calibre-web
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 512M
+        reservations:
+          cpus: 0.05
+          memory: 128M
+    mem_limit: 512M
+    mem_reservation: 128M
+    memswap_limit: 768M
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Kolkata
+    image: lscr.io/linuxserver/calibre-web:latest
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    volumes:
+      - ./data/calibre-web/config:/config
+      - ./data/calibre-web/books:/books
+
+  readeck:
+    container_name: readeck
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 256M
+        reservations:
+          cpus: 0.05
+          memory: 64M
+    mem_limit: 256M
+    mem_reservation: 64M
+    memswap_limit: 384M
+    environment:
+      - READECK_ALLOWED_HOSTS=${TAILNET_DNS_NAME}
+      - READECK_SERVER_BASE_URL=https://${TAILNET_DNS_NAME}/later
+      - READECK_SERVER_PREFIX=/later
+      - TZ=Asia/Kolkata
+    image: codeberg.org/readeck/readeck:latest
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    volumes:
+      - ./data/readeck:/readeck
+
   firefly-iii:
     container_name: firefly-iii
     cpus: 0.50
