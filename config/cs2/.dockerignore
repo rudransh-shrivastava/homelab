@@ -1,0 +1,5 @@
+# Keep credentials and docs out of the Docker build context.
+.env
+.env.*
+README.md
+LICENSE
