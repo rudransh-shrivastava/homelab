@@ -110,6 +110,112 @@ services:
     volumes:
       - ./data/readeck:/readeck
 
+  paperless-ngx:
+    container_name: paperless-ngx
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 1536M
+        reservations:
+          cpus: 0.05
+          memory: 512M
+    mem_limit: 1536M
+    mem_reservation: 512M
+    memswap_limit: 2304M
+    depends_on:
+      paperless-ngx-broker:
+        condition: service_healthy
+      paperless-ngx-db:
+        condition: service_healthy
+    environment:
+      - PAPERLESS_ADMIN_PASSWORD=${PAPERLESS_ADMIN_PASSWORD}
+      - PAPERLESS_ADMIN_USER=admin
+      - PAPERLESS_DBENGINE=postgresql
+      - PAPERLESS_DBHOST=paperless-ngx-db
+      - PAPERLESS_DBNAME=paperless
+      - PAPERLESS_DBPASS=${PAPERLESS_DB_PASSWORD}
+      - PAPERLESS_DBUSER=paperless
+      - PAPERLESS_FORCE_SCRIPT_NAME=/documents
+      - PAPERLESS_OCR_LANGUAGE=eng
+      - PAPERLESS_PROXY_SSL_HEADER=["HTTP_X_FORWARDED_PROTO", "https"]
+      - PAPERLESS_REDIS=redis://paperless-ngx-broker:6379
+      - PAPERLESS_SECRET_KEY=${PAPERLESS_SECRET_KEY}
+      - PAPERLESS_STATIC_URL=/documents/static/
+      - PAPERLESS_TIME_ZONE=Asia/Kolkata
+      - PAPERLESS_URL=https://${TAILNET_DNS_NAME}
+      - TZ=Asia/Kolkata
+      - USERMAP_GID=1000
+      - USERMAP_UID=1000
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    volumes:
+      - ./data/paperless-ngx/consume:/usr/src/paperless/consume
+      - ./data/paperless-ngx/data:/usr/src/paperless/data
+      - ./data/paperless-ngx/export:/usr/src/paperless/export
+      - ./data/paperless-ngx/media:/usr/src/paperless/media
+
+  paperless-ngx-broker:
+    container_name: paperless-ngx-broker
+    cpus: 0.25
+    deploy:
+      resources:
+        limits:
+          cpus: 0.25
+          memory: 64M
+        reservations:
+          cpus: 0.05
+          memory: 32M
+    mem_limit: 64M
+    mem_reservation: 32M
+    memswap_limit: 96M
+    healthcheck:
+      interval: 10s
+      retries: 5
+      start_period: 10s
+      test: ["CMD", "valkey-cli", "ping"]
+      timeout: 5s
+    image: valkey/valkey:9-alpine  # pinned; upgrade deliberately
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    volumes:
+      - ./data/paperless-ngx/broker:/data
+
+  paperless-ngx-db:
+    container_name: paperless-ngx-db
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 384M
+        reservations:
+          cpus: 0.05
+          memory: 192M
+    mem_limit: 384M
+    mem_reservation: 192M
+    memswap_limit: 576M
+    environment:
+      - POSTGRES_DB=paperless
+      - POSTGRES_PASSWORD=${PAPERLESS_DB_PASSWORD}
+      - POSTGRES_USER=paperless
+    healthcheck:
+      interval: 10s
+      retries: 10
+      start_period: 20s
+      test: ["CMD-SHELL", "pg_isready -U paperless -d paperless"]
+      timeout: 5s
+    image: postgres:18-alpine  # pinned; upgrade deliberately
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    volumes:
+      - ./data/paperless-ngx/db:/var/lib/postgresql
+
   firefly-iii:
     container_name: firefly-iii
     cpus: 0.50

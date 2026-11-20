@@ -41,4 +41,11 @@
     handle /later/* {
         reverse_proxy readeck:8000
     }
+
+    handle /documents {
+        redir * /documents/ permanent
+    }
+    handle /documents/* {
+        reverse_proxy paperless-ngx:8000
+    }
 }
