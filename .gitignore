@@ -1,3 +1,4 @@
 /.env
+/rclone.conf
 /data/
 /config/cs2/.env
