@@ -276,44 +276,6 @@ services:
     volumes:
       - ./data/firefly-iii/upload:/var/www/html/storage/upload
 
-  firefly-iii-backup:
-    build: ./config/firefly-backup
-    container_name: firefly-iii-backup
-    cpus: 0.50
-    deploy:
-      resources:
-        limits:
-          cpus: 0.50
-          memory: 32M
-        reservations:
-          cpus: 0.05
-          memory: 8M
-    mem_limit: 32M
-    mem_reservation: 8M
-    memswap_limit: 48M
-    depends_on:
-      firefly-iii-db:
-        condition: service_healthy
-    environment:
-      - BACKUP_INTERVAL=86400
-      - DB_HOST=firefly-iii-db
-      - DB_NAME=firefly
-      - DB_PASSWORD=${FIREFLY_DB_PASSWORD}
-      - DB_PORT=3306
-      - DB_USER=firefly
-      - KEEP_DAYS=30
-      - RCLONE_CONFIG=/rclone/rclone.conf
-      - RCLONE_REMOTE=gdrive-shr:/backups/FireflyIII
-    networks:
-      - self-host-network
-    restart: unless-stopped
-    volumes:
-      - ./.env:/config-src/.env:ro
-      - ./docker-compose.yaml:/config-src/docker-compose.yaml:ro
-      - ./data/firefly-iii/backup:/backup
-      - ./data/firefly-iii/upload:/data/upload:ro
-      - ./data/vaultwarden/rclone:/rclone:ro
-
   firefly-iii-db:
     container_name: firefly-iii-db
     cpus: 0.50
@@ -427,31 +389,6 @@ services:
     volumes:
       - ./data/vaultwarden/vw-data:/data
 
-  vaultwarden-backup:
-    container_name: vaultwarden-backup
-    cpus: 0.50
-    deploy:
-      resources:
-        limits:
-          cpus: 0.50
-          memory: 32M
-        reservations:
-          cpus: 0.05
-          memory: 16M
-    mem_limit: 32M
-    mem_reservation: 16M
-    memswap_limit: 48M
-    environment:
-      - DATA_DIR=/vaultwarden/data
-      - RCLONE_REMOTE_NAME=gdrive-shr
-    image: ttionya/vaultwarden-backup:latest
-    networks:
-      - self-host-network
-    restart: always 
-    volumes:
-      - ./data/vaultwarden/vw-data:/vaultwarden/data/
-      - ./data/vaultwarden:/config/
-  
   node-exporter:
     container_name: node-exporter
     cpus: 0.50
