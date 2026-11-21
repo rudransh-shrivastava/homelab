@@ -13,7 +13,7 @@ Daily offsite backup of the Firefly III instance, pushed to Google Drive with rc
 
 ## Where
 
-- **Remote:** `BitwardenBackup:/backups/FireflyIII/<STAMP>/` (Google Drive, via the existing rclone remote)
+- **Remote:** `gdrive-shr:/backups/FireflyIII/<STAMP>/` (Google Drive, via the existing rclone remote)
 - **Local staging:** `./firefly-iii/backup/<STAMP>/`
 - **Retention:** 30 days, both local and remote
 - **Schedule:** runs once on container start, then every `BACKUP_INTERVAL` seconds (default `86400` = 24h)
@@ -30,7 +30,7 @@ Replace `<STAMP>` with the backup folder name, e.g. `20260926-112016`.
 STAMP=<STAMP>
 mkdir -p restore
 sudo rclone --config vaultwarden-rclone-data/rclone/rclone.conf \
-    copy "BitwardenBackup:/backups/FireflyIII/${STAMP}" "restore/"
+    copy "gdrive-shr:/backups/FireflyIII/${STAMP}" "restore/"
 ```
 
 ### 2. Stop the app and backup job

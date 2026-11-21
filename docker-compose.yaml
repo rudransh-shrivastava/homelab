@@ -1,3 +1,19 @@
+x-backup-environment: &backup-environment
+  - TZ=Asia/Kolkata
+  - BACKUP_SERVICES=vaultwarden firefly-iii paperless-ngx calibre-web readeck syncthing
+  - "BACKUP_TIME=30 4 * * *"
+  - FIREFLY_DB_HOST=firefly-iii-db
+  - FIREFLY_DB_PASSWORD=${FIREFLY_DB_PASSWORD}
+  - PAPERLESS_DB_HOST=paperless-ngx-db
+  - PAPERLESS_DB_PASSWORD=${PAPERLESS_DB_PASSWORD}
+  - RESTIC_REPOSITORY=${RESTIC_REPOSITORY:-rclone:gdrive-shr:/backups/restic}
+  - RESTIC_PASSWORD=${RESTIC_PASSWORD}
+  - RESTIC_HOST=selfhost-docker
+  - RESTIC_KEEP_DAILY=30
+  - RESTIC_KEEP_WEEKLY=8
+  - RESTIC_KEEP_MONTHLY=6
+  - RCLONE_CONFIG=/rclone/rclone.conf
+
 services:
   caddy:
     container_name: caddy
@@ -287,7 +303,7 @@ services:
       - DB_USER=firefly
       - KEEP_DAYS=30
       - RCLONE_CONFIG=/rclone/rclone.conf
-      - RCLONE_REMOTE=BitwardenBackup:/backups/FireflyIII
+      - RCLONE_REMOTE=gdrive-shr:/backups/FireflyIII
     networks:
       - self-host-network
     restart: unless-stopped
@@ -427,6 +443,7 @@ services:
     memswap_limit: 48M
     environment:
       - DATA_DIR=/vaultwarden/data
+      - RCLONE_REMOTE_NAME=gdrive-shr
     image: ttionya/vaultwarden-backup:latest
     networks:
       - self-host-network
@@ -683,6 +700,75 @@ services:
     stdin_open: true
     tty: true
     entrypoint: /home/steam/init-server.sh
+
+  backup:
+    build: ./config/backup
+    container_name: backup
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 256M
+        reservations:
+          cpus: 0.05
+          memory: 32M
+    mem_limit: 256M
+    mem_reservation: 32M
+    memswap_limit: 384M
+    environment: *backup-environment
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    volumes:
+      - ./data/backup:/backups
+      - ./:/src:ro
+      - ./data/vaultwarden/rclone:/rclone:ro
+      # sqlite sources are rw (WAL mode); everything else read-only
+      - ./data/vaultwarden/vw-data:/live/vaultwarden
+      - ./data/firefly-iii/upload:/live/firefly-upload:ro
+      - ./data/paperless-ngx/media:/live/paperless-media:ro
+      - ./data/calibre-web/config:/live/calibre-config
+      - ./data/calibre-web/books:/live/calibre-books
+      - ./data/readeck:/live/readeck
+      - ./data/syncthing/config:/live/syncthing-config:ro
+      - ./data/brain:/live/brain:ro
+
+  # manual only: docker compose run --rm backup-restore [service ...]
+  backup-restore:
+    profiles:
+      - restore
+    build: ./config/backup
+    container_name: backup-restore
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 256M
+        reservations:
+          cpus: 0.05
+          memory: 32M
+    mem_limit: 256M
+    mem_reservation: 32M
+    memswap_limit: 384M
+    environment: *backup-environment
+    entrypoint: ["/usr/local/bin/restore.sh"]
+    networks:
+      - self-host-network
+    restart: "no"
+    volumes:
+      - ./data/backup/restore:/restore
+      - ./:/src:ro
+      - ./data/vaultwarden/rclone:/rclone:ro
+      - ./data/vaultwarden/vw-data:/live/vaultwarden
+      - ./data/firefly-iii/upload:/live/firefly-upload
+      - ./data/paperless-ngx/media:/live/paperless-media
+      - ./data/calibre-web/config:/live/calibre-config
+      - ./data/calibre-web/books:/live/calibre-books
+      - ./data/readeck:/live/readeck
+      - ./data/syncthing/config:/live/syncthing-config
+      - ./data/brain:/live/brain
 
 networks:
   self-host-network:
