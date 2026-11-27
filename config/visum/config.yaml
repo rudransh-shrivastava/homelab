@@ -1,0 +1,372 @@
+# Visum runtime configuration. Load with: ./bin/visum --config config.yaml
+# Restart Visum after changing this file or its environment variables.
+#
+# Environment placeholders use ${VAR:-default}: an unset or empty variable uses
+# the fallback. Substitution happens before YAML parsing, so values must be valid
+# YAML; list overrides use syntax such as '[example.com, example.org]'. Variables
+# only override fields with placeholders; other settings can be edited directly.
+# Durations use Go syntax (e.g. 500ms, 30s, 5m, 24h); days such as 7d are not valid.
+# These are development defaults. Running without --config uses built-in defaults
+# instead, including anonymous superuser access when no auth provider is enabled.
+# For shared deployments, replace the JWT secret, password pepper, encryption key
+# and bootstrap password below, and configure an HTTPS base URL and secure cookies.
+
+# HTTP listener and request handling.
+server:
+  # Bind address without a scheme or port; 0.0.0.0 listens on all IPv4 interfaces.
+  host: ${VISUM_HOST:-0.0.0.0}
+  port: ${VISUM_PORT:-8426}
+  # Public URL used for auth redirects, including OAuth callbacks. Use the URL
+  # users reach through the reverse proxy, without a trailing slash.
+  base_url: ${VISUM_BASE_URL:-http://localhost:8426}
+  # Maximum time to read a full request / write a response. Empty or 0s means no
+  # timeout. Allow enough write time for long queries and AI streaming responses.
+  read_timeout: ${VISUM_READ_TIMEOUT:-}
+  write_timeout: ${VISUM_WRITE_TIMEOUT:-}
+  # Per-connection I/O buffers in bytes; the read buffer also limits header size.
+  read_buffer_size: ${VISUM_READ_BUFFER_SIZE:-10240}
+  write_buffer_size: ${VISUM_WRITE_BUFFER_SIZE:-10240}
+
+  # Accept a forwarded client IP only from trusted proxy connections. This IP is
+  # also used for rate limiting. Enable only for proxies you control, and prefer
+  # explicit IPs/CIDRs over trusting an entire address class.
+  trusted_proxy:
+    enabled: ${VISUM_TRUST_PROXY_ENABLED:-false}
+    proxy_header: ${VISUM_TRUST_PROXY_HEADER:-X-Forwarded-For}
+    proxies: ${VISUM_TRUST_PROXY_PROXIES:-} # Comma-separated IP/CIDRs or a YAML list
+    loopback: ${VISUM_TRUST_PROXY_LOOPBACK:-false} # Trust 127.0.0.0/8, ::1/128
+    private: ${VISUM_TRUST_PROXY_PRIVATE:-false} # Trust 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7
+    link_local: ${VISUM_TRUST_PROXY_LINK_LOCAL:-false} # Trust 169.254.0.0/16, fe80::/10
+    unix_socket: ${VISUM_TRUST_PROXY_UNIX_SOCKET:-false} # Trust Unix domain socket connections
+
+  # Request quotas for matching routes; excess requests receive HTTP 429.
+  rate_limit:
+    enabled: ${VISUM_RATE_LIMIT_ENABLED:-false}
+    # memory: counters local to this process; database: use the configured DB.
+    storage: ${VISUM_RATE_LIMIT_STORAGE:-memory}
+    # fixed_window or sliding_window.
+    algorithm: ${VISUM_RATE_LIMIT_ALGORITHM:-fixed_window}
+    # ip: a quota per client IP per policy; global: one shared quota per policy.
+    key_strategy: ${VISUM_RATE_LIMIT_KEY_STRATEGY:-ip}
+    # Exclude responses below 400 / at or above 400 from counters, respectively.
+    # These two flags cannot both be true.
+    skip_successful_requests: ${VISUM_RATE_LIMIT_SKIP_SUCCESSFUL_REQUESTS:-false}
+    skip_failed_requests: ${VISUM_RATE_LIMIT_SKIP_FAILED_REQUESTS:-false}
+    # Suppress X-RateLimit-* and Retry-After response headers when true.
+    disable_headers: ${VISUM_RATE_LIMIT_DISABLE_HEADERS:-false}
+    # Expose limiter keys (including client IPs) in logs and errors when true.
+    disable_value_redaction: ${VISUM_RATE_LIMIT_DISABLE_VALUE_REDACTION:-false}
+    # First method/path match wins. Unmatched requests, /api/docs and its descendants are exempt.
+    # Names must be unique. Omit methods to match all methods; paths match exactly
+    # and path_prefixes match a path and its descendants (e.g. /api and /api/users).
+    # Each policy needs paths or path_prefixes, max_requests > 0, expiration >= 1s.
+    # Use whole seconds for expiration; counters use second-level precision.
+    policies:
+      - name: login
+        methods: [POST]
+        paths: [/auth/local/login]
+        # Requests allowed per key in the configured time window.
+        max_requests: ${VISUM_RATE_LIMIT_LOGIN_MAX_REQUESTS:-5}
+        expiration: ${VISUM_RATE_LIMIT_LOGIN_EXPIRATION:-1m}
+      - name: api
+        path_prefixes: [/api, /auth]
+        max_requests: ${VISUM_RATE_LIMIT_API_MAX_REQUESTS:-1200}
+        expiration: ${VISUM_RATE_LIMIT_API_EXPIRATION:-1m}
+
+# Application storage for users, organizations, connections and saved content.
+database:
+  # Supported drivers: sqlite or postgres.
+  driver: ${VISUM_DB_DRIVER:-sqlite}
+  # Driver-specific connection string. Relative SQLite paths use the process
+  # working directory; busy_timeout is in milliseconds. Persist the database file.
+  # PostgreSQL example: postgres://visum:password@localhost:5432/visum?sslmode=require
+  dsn: ${VISUM_DB_DSN:-file:data/visum.db?_pragma=busy_timeout=5000}
+  # Pool limits: open connections, idle connections, and maximum connection age.
+  # Only positive values are applied; 0 leaves the SQL pool's defaults unchanged.
+  max_open_conns: ${VISUM_DB_MAX_OPEN_CONNS:-10}
+  max_idle_conns: ${VISUM_DB_MAX_IDLE_CONNS:-5}
+  conn_max_lifetime: ${VISUM_DB_CONN_MAX_LIFETIME:-30m}
+
+# Login providers and browser session lifetime.
+auth:
+  # JWT signing secret, required when authentication is enabled. Replace the dev
+  # value with a strong random secret; changing it invalidates existing JWTs.
+  jwt_secret: ${VISUM_AUTH_JWT_SECRET:-visum-dev-secret}
+  # Send session cookies only over HTTPS. Set true for HTTPS deployments.
+  secure_cookies: ${VISUM_AUTH_COOKIE_SECURE:-false}
+  # Each JWT's lifetime; renewed on authenticated requests. Must be positive.
+  token_duration: ${VISUM_AUTH_TOKEN_DURATION:-5m}
+  # Fixed session lifetime measured from login, not extended by activity.
+  # Must be positive; 168h is seven days.
+  cookie_duration: ${VISUM_AUTH_COOKIE_DURATION:-168h}
+  # If all providers are disabled, false allows anonymous superuser access;
+  # true fails startup. Set true to require an authentication provider.
+  disable_anonymous: ${VISUM_AUTH_DISABLE_ANONYMOUS:-false}
+  providers:
+    # Email/password authentication using credentials stored in Visum.
+    local:
+      enabled: ${VISUM_AUTH_PROVIDERS_LOCAL_ENABLED:-true}
+      # Secret added before password hashing. Keep it stable: changing the pepper
+      # invalidates existing password hashes and requires password resets.
+      pepper: ${VISUM_AUTH_PROVIDERS_LOCAL_PEPPER:-visum-dev-pepper}
+      # Requirements for new/changed passwords, including the bootstrap password.
+      # These development settings are permissive; lengths are measured in bytes.
+      # Optional max_length defaults to 128 when omitted and must be at most 1024.
+      password_policy:
+        min_length: ${VISUM_AUTH_PROVIDERS_LOCAL_PASSWORD_POLICY_MIN_LENGTH:-0}
+        require_uppercase: false
+        require_lowercase: false
+        require_digit: false
+        require_special: false
+
+    # Built-in SSO providers require client_id and client_secret when enabled,
+    # and a verified email. Register the callback URL shown above each provider.
+    #
+    # Signup settings apply to Google, GitHub and custom providers:
+    # allow_signup creates users in the default/system organization on first login.
+    # default_role is admin|editor|viewer; existing roles are preserved by signup.
+    # allowed_domains is a YAML list, e.g. [example.com, example.org] (also in env).
+    # Domains match case-insensitively, including subdomains, but not lookalike
+    # suffixes. Use bare domains without @ or wildcards. An empty list allows any
+    # domain. This restricts signup, not existing users' logins.
+    #
+    # Callback: <server.base_url>/auth/google/callback
+    google:
+      enabled: ${VISUM_AUTH_PROVIDERS_GOOGLE_ENABLED:-false}
+      client_id: ${VISUM_AUTH_PROVIDERS_GOOGLE_CLIENT_ID:-}
+      client_secret: ${VISUM_AUTH_PROVIDERS_GOOGLE_CLIENT_SECRET:-}
+      allow_signup: ${VISUM_AUTH_PROVIDERS_GOOGLE_ALLOW_SIGNUP:-false}
+      default_role: ${VISUM_AUTH_PROVIDERS_GOOGLE_DEFAULT_ROLE:-viewer}
+      allowed_domains: ${VISUM_AUTH_PROVIDERS_GOOGLE_ALLOWED_DOMAINS:-[]}
+
+    # Callback: <server.base_url>/auth/github/callback
+    github:
+      enabled: ${VISUM_AUTH_PROVIDERS_GITHUB_ENABLED:-false}
+      client_id: ${VISUM_AUTH_PROVIDERS_GITHUB_CLIENT_ID:-}
+      client_secret: ${VISUM_AUTH_PROVIDERS_GITHUB_CLIENT_SECRET:-}
+      allow_signup: ${VISUM_AUTH_PROVIDERS_GITHUB_ALLOW_SIGNUP:-false}
+      default_role: ${VISUM_AUTH_PROVIDERS_GITHUB_DEFAULT_ROLE:-viewer}
+      allowed_domains: ${VISUM_AUTH_PROVIDERS_GITHUB_ALLOWED_DOMAINS:-[]}
+
+    # Custom OIDC/OAuth2 providers (Keycloak, Okta, Auth0, Entra ID, ...).
+    # Uncomment custom and a provider block to enable it. Each map key uses only
+    # lowercase letters, digits and hyphens, and becomes a URL path segment.
+    # Register this redirect URI in your identity provider (IdP):
+    #   <server.base_url>/auth/<key>/callback
+    # Example: http://localhost:8426/auth/keycloak/callback
+    # custom:
+    #   keycloak:
+    #     enabled: true
+    #     display_name: "Corporate SSO"
+    #     client_id: ${VISUM_AUTH_PROVIDERS_KEYCLOAK_CLIENT_ID:-}
+    #     client_secret: ${VISUM_AUTH_PROVIDERS_KEYCLOAK_CLIENT_SECRET:-}
+    #     # Endpoints are discovered from issuer_url's .well-known/openid-configuration:
+    #     issuer_url: https://keycloak.example.com/realms/myrealm
+    #     # icon_url: https://keycloak.example.com/logo.svg   # optional login-button logo
+    #     # Explicit endpoint overrides (skip discovery if all three are set):
+    #     # auth_url: https://keycloak.example.com/realms/myrealm/protocol/openid-connect/auth
+    #     # token_url: https://keycloak.example.com/realms/myrealm/protocol/openid-connect/token
+    #     # userinfo_url: https://keycloak.example.com/realms/myrealm/protocol/openid-connect/userinfo
+    #     # scopes: [openid, email, profile]   # defaults shown
+    #     # email_field: email                 # userinfo claim to read for email
+    #     # name_field: name                   # userinfo claim to read for display name
+    #     # require_verified_email: false      # reject logins whose email_verified claim is not true
+    #     # Auto-signup + role from OIDC (default/system organization only):
+    #     # allow_signup: true                 # auto-create users in the default org on first login
+    #     # allowed_domains: [example.com]     # optional signup restriction, also includes subdomains
+    #     # role_claim: groups                 # userinfo claim holding groups/roles, string or array
+    #     # role_mapping:                      # map default-org role admin|editor|viewer -> claim value(s)
+    #     #   admin: visum-admins              # a value is one group name or a list of them
+    #     #   editor: [visum-editors, devs]    # highest-privilege match wins (admin > editor > viewer)
+    #     #   viewer: visum-viewers            # NOTE: when role_mapping is set it also GATES access —
+    #     #                                    # a login matching no entry is rejected (new and existing users)
+    #     # default_role: viewer               # role for auto-created users; ignored when role_mapping is set
+
+# Ensure a global superuser exists at startup. The password is used only with
+# local authentication, when creating a superuser or filling a missing password.
+# Changing it here does not reset an existing password. Replace the dev credentials
+# before the first shared deployment; bootstrap.superuser.email is required.
+bootstrap:
+  superuser:
+    name: ${VISUM_SUPERUSER_NAME:-Superuser}
+    email: ${VISUM_SUPERUSER_EMAIL:-superuser@visum.local}
+    password: ${VISUM_SUPERUSER_PASSWORD:-supersecret}
+
+# Application logs: minimum severity and output encoding.
+logging:
+  # debug | info | warn | error
+  level: ${VISUM_LOG_LEVEL:-info}
+  # json for structured logs, or text for human-readable output.
+  format: ${VISUM_LOG_FORMAT:-json}
+
+# Encrypt stored connection credentials, rule-storage secrets and AI API keys.
+encryption:
+  # AES-256-GCM key: exactly 64 hexadecimal characters (32 bytes).
+  # Generate a production key with: openssl rand -hex 32
+  # Keep it secret and back it up with the database. Replacing or losing the key
+  # prevents decryption of secrets already stored with it.
+  key: ${VISUM_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+
+# Audit events for application actions, separate from ordinary application logs.
+audit:
+  # none: discard events; log: send to the application logger; database: persist.
+  output: ${VISUM_AUDIT_OUTPUT:-database}
+
+# AI availability and outbound provider timeouts. Provider URLs, models and API
+# keys are configured per organization through Visum, not in this file.
+ai:
+  # false disables and hides all AI functionality: the UI drops every AI entry
+  # point, including Settings → AI Assistance, and AI API requests return 403.
+  enabled: ${VISUM_AI_ENABLED:-true}
+  # Timeout for model discovery and non-streaming completions; must be positive.
+  request_timeout: ${VISUM_AI_REQUEST_TIMEOUT:-120s}
+  # Timeout for an entire streaming completion, not an idle timeout; must be positive.
+  stream_timeout: ${VISUM_AI_STREAM_TIMEOUT:-10m}
+  # AI quotas. Each is 0 for unlimited and applies to superusers too. Creating
+  # one beyond it is refused; updates never are, and lowering one keeps what
+  # exists.
+  # Most AI providers one organization may hold, enabled or not.
+  max_providers_per_organization: ${VISUM_AI_MAX_PROVIDERS_PER_ORGANIZATION:-0}
+  # Most AI workflows one organization may store: custom workflows and edited
+  # or disabled built-ins (each stored as an override) alike. Built-ins left as
+  # shipped don't count; at the limit, editing or disabling one is refused too.
+  max_workflows_per_organization: ${VISUM_AI_MAX_WORKFLOWS_PER_ORGANIZATION:-0}
+
+# Notebook storage and quotas.
+notebooks:
+  # Largest stored result (snapshot) of one notebook block, in bytes; must be
+  # positive and at most 268435456 (256 MiB). Larger results are not stored and
+  # the block stays live. The HTTP request body limit grows to fit one block of
+  # this size (never below 4 MiB).
+  max_block_data_size: ${VISUM_NOTEBOOKS_MAX_BLOCK_DATA_SIZE:-8388608}
+  # Most notebooks one organization may hold, whoever created them, including
+  # those of removed members, which only their creator can delete; 0 means
+  # unlimited. Applies to superusers too: creates beyond it are refused, and
+  # lowering it keeps existing notebooks.
+  max_per_organization: ${VISUM_NOTEBOOKS_MAX_PER_ORGANIZATION:-0}
+  # Most notebooks one user may hold in each organization, counting those they
+  # created and haven't deleted (not a lifetime quota: deleting one frees a
+  # slot), not those shared with them. 0 means unlimited; applies like
+  # max_per_organization.
+  max_per_user: ${VISUM_NOTEBOOKS_MAX_PER_USER:-0}
+  # Most blocks one notebook may hold, counting every paragraph (empty ones and
+  # the title too), heading, list, quote, code block, table, divider, image and
+  # panel; layout containers (tabs, collapsibles, steps, columns) don't. 0 means
+  # unlimited. Applies to superusers too: adding blocks beyond it is refused,
+  # and lowering it keeps existing blocks.
+  max_blocks_per_notebook: ${VISUM_NOTEBOOKS_MAX_BLOCKS_PER_NOTEBOOK:-0}
+  # Largest content of one notebook block (its props JSON, compacted: text,
+  # query and settings, never its stored result, which max_block_data_size
+  # caps), in bytes; must be 0 or at most 268435456 (256 MiB). 0 means
+  # unlimited, though a block still has to fit in the HTTP request body limit,
+  # which grows to fit one block of this size beside its stored result (never
+  # below 4 MiB). Applies to superusers too: writing a larger block is refused,
+  # while lowering it keeps existing blocks and saving a notebook that leaves
+  # one unchanged is still accepted.
+  max_block_size: ${VISUM_NOTEBOOKS_MAX_BLOCK_SIZE:-0}
+
+# Dashboard quotas.
+dashboards:
+  # Most dashboards and dashboard folders one organization may hold together:
+  # one shared count of both, whoever created them. 0 means unlimited. Applies
+  # to superusers too: creating a dashboard (catalog installs and imports
+  # included) or a folder beyond it is refused, while updates, moves and
+  # renames never are; lowering it keeps existing dashboards and folders.
+  max_per_organization: ${VISUM_DASHBOARDS_MAX_PER_ORGANIZATION:-0}
+  # Most blocks one dashboard may hold, counting every paragraph, heading,
+  # list, quote, code block, table, divider, image, visualization, variable and
+  # annotation; layout containers (tabs, collapsibles, columns) don't. 0 means
+  # unlimited. Applies to superusers too: adding blocks beyond it is refused,
+  # and lowering it keeps existing blocks.
+  max_blocks_per_dashboard: ${VISUM_DASHBOARDS_MAX_BLOCKS_PER_DASHBOARD:-0}
+  # Largest content of one dashboard block (its props JSON, compacted: a
+  # panel's queries and settings, a paragraph's text), in bytes; must be 0 or
+  # at most 268435456 (256 MiB). 0 means unlimited, though a block still has to
+  # fit in the HTTP request body limit, which grows to fit one block of this
+  # size (never below 4 MiB). Applies to superusers too: writing a larger block
+  # (catalog installs and imports included) is refused, while lowering it keeps
+  # existing blocks and saving a dashboard that leaves one unchanged is still
+  # accepted. The editor saves a dashboard whole, so the body limit also caps
+  # the whole dashboard: raise this to fit large dashboards, not only blocks.
+  max_block_size: ${VISUM_DASHBOARDS_MAX_BLOCK_SIZE:-0}
+
+# Documentation quotas: custom documents only, built-in Visum documentation is
+# shipped with the code and never counts.
+documents:
+  # Most custom documents and document folders one organization may hold
+  # together: one shared count of both, whoever created them. 0 means
+  # unlimited. Applies to superusers too: creating a document (clones
+  # included) or a folder beyond it is refused, while updates, moves and
+  # renames never are; lowering it keeps existing documents and folders.
+  max_per_organization: ${VISUM_DOCUMENTS_MAX_PER_ORGANIZATION:-0}
+  # Most blocks one document may hold, counting every paragraph (empty ones and
+  # the title too), heading, list, quote, code block, table, divider and image;
+  # layout containers (tabs, collapsibles, steps, columns) don't. 0 means
+  # unlimited. Applies to superusers too: adding blocks beyond it is refused,
+  # and lowering it keeps existing blocks.
+  max_blocks_per_document: ${VISUM_DOCUMENTS_MAX_BLOCKS_PER_DOCUMENT:-0}
+  # Largest content of one document block (its props JSON, compacted), in
+  # bytes; must be 0 or at most 268435456 (256 MiB). 0 means unlimited, though
+  # a block still has to fit in the HTTP request body limit, which grows to fit
+  # one block of this size (never below 4 MiB). Applies to superusers too:
+  # writing a larger block is refused, while lowering it keeps existing blocks
+  # and saving a document that leaves one unchanged is still accepted.
+  max_block_size: ${VISUM_DOCUMENTS_MAX_BLOCK_SIZE:-0}
+
+security:
+  # Block outbound connections (data-source proxy, connection tests, AI providers)
+  # to private/loopback/link-local IPs. Disabled by default so self-hosted
+  # deployments can reach internal monitoring (Prometheus, VictoriaMetrics, etc.)
+  # in the same cluster/VPC. Enable for multi-tenant SaaS deployments.
+  ssrf_protection: ${VISUM_SECURITY_SSRF_PROTECTION:-false}
+
+# Data-source connection management.
+connections:
+  # When true, connections are provisioned externally: only system API keys
+  # (scopes connections:write / connections:delete) and superusers can create,
+  # update, delete or test them, including alerts, rule storage and tenant
+  # settings. Organization members keep read/query access and still manage
+  # connection groups and tenant dictionaries. A connection used by a group
+  # can't be deleted (409) until it is removed from that group. No effect in
+  # anonymous mode (every request is the bootstrap superuser).
+  external_management: ${VISUM_CONNECTIONS_EXTERNAL_MANAGEMENT:-false}
+  # Connection quotas. Each is 0 for unlimited and applies to superusers and
+  # system API keys too. Lowering one keeps what exists: an item left over it
+  # can still be saved while it doesn't grow.
+  # Most connections, of every type, one organization may hold. Creating one
+  # beyond it is refused; updates never are.
+  max_per_organization: ${VISUM_CONNECTIONS_MAX_PER_ORGANIZATION:-0}
+  # Most connection groups one organization may hold. Creating one beyond it is
+  # refused; updates never are.
+  max_groups_per_organization: ${VISUM_CONNECTIONS_MAX_GROUPS_PER_ORGANIZATION:-0}
+  # Most connections one connection group may hold. Creating a group with more,
+  # or growing one past it, is refused.
+  max_connections_per_group: ${VISUM_CONNECTIONS_MAX_CONNECTIONS_PER_GROUP:-0}
+  # Most tenant dictionaries one organization may hold. Creating one beyond it
+  # is refused; updates never are.
+  max_tenant_dictionaries_per_organization: ${VISUM_CONNECTIONS_MAX_TENANT_DICTIONARIES_PER_ORGANIZATION:-0}
+  # Most tenants one connection may list (its tenant IDs) and, separately, most
+  # entries one tenant dictionary may hold. Creating either with more, or
+  # growing one past it, is refused. A connection allowing all tenants is not
+  # capped, whatever list it keeps; turning allow-all off counts that list as
+  # growth.
+  max_tenants: ${VISUM_CONNECTIONS_MAX_TENANTS:-0}
+
+# User and organization membership management.
+users:
+  # When true, users and memberships are provisioned externally: only system
+  # API keys (scopes members:write / members:delete) and superusers can invite,
+  # update or remove members. Other users can't change their own name or
+  # password, accept or reject invitations, or leave an organization, and
+  # OAuth/OIDC sign-in never creates users, re-syncs roles (role_mapping still
+  # gates sign-in) or heals memberships, so allow_signup is ignored. Members
+  # are provisioned active with a final password: there is no invitation or
+  # forced password change, and pending ones left from before are activated at
+  # the user's next login. No effect in anonymous mode (every request is the
+  # bootstrap superuser).
+  external_management: ${VISUM_USERS_EXTERNAL_MANAGEMENT:-false}
+  # Most active (not revoked, not expired) personal API keys one user may
+  # hold, in all organizations together; 0 means unlimited. Creating one
+  # beyond it is refused; lowering it revokes nothing. System API keys are
+  # not capped.
+  max_api_keys: ${VISUM_USERS_MAX_API_KEYS:-50}

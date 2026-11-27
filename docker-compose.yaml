@@ -40,6 +40,7 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+      - "${TAILSCALE_IP}:7777:7777"
     restart: unless-stopped
     volumes:
       - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile
@@ -475,6 +476,41 @@ services:
       - "--promscrape.config=/etc/vm/scrape.yml"
       - "--storageDataPath=/victoria-metrics-data"
       - "--retentionPeriod=15"
+
+  visum:
+    container_name: visum
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 736M
+        reservations:
+          cpus: 0.05
+          memory: 392M
+    mem_limit: 736M
+    mem_reservation: 392M
+    memswap_limit: 1104M
+    image: victoriametrics/visum:latest
+    command: ["--config", "/etc/visum/config.yaml"]
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    volumes:
+      - ./data/visum:/data
+      - ./config/visum/config.yaml:/etc/visum/config.yaml:ro
+    environment:
+      - VISUM_AUTH_COOKIE_SECURE=true
+      - VISUM_AUTH_DISABLE_ANONYMOUS=true
+      - VISUM_AUTH_JWT_SECRET=${VISUM_AUTH_JWT_SECRET}
+      - VISUM_AUTH_PROVIDERS_LOCAL_PASSWORD_POLICY_MIN_LENGTH=6
+      - VISUM_AUTH_PROVIDERS_LOCAL_PEPPER=${VISUM_AUTH_PROVIDERS_LOCAL_PEPPER}
+      - VISUM_BASE_URL=https://${TAILNET_DNS_NAME}:7777
+      - VISUM_ENCRYPTION_KEY=${VISUM_ENCRYPTION_KEY}
+      - VISUM_SUPERUSER_EMAIL=${VISUM_SUPERUSER_EMAIL}
+      - VISUM_SUPERUSER_PASSWORD=${VISUM_SUPERUSER_PASSWORD}
+      - VISUM_TRUST_PROXY_ENABLED=true
+      - VISUM_TRUST_PROXY_PROXIES=172.18.0.0/16
 
   grafana:
     container_name: grafana

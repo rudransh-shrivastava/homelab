@@ -49,3 +49,7 @@
         reverse_proxy paperless-ngx:8000
     }
 }
+
+{$TAILNET_DNS_NAME}:7777 {
+    reverse_proxy visum:8426
+}
