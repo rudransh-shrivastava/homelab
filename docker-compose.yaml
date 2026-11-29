@@ -161,7 +161,7 @@ services:
       - PAPERLESS_DBNAME=paperless
       - PAPERLESS_DBPASS=${PAPERLESS_DB_PASSWORD}
       - PAPERLESS_DBUSER=paperless
-      - PAPERLESS_FILENAME_FORMAT={{ correspondent }}/{{ document_type }}/{{ created_year }}/{{ created }} - {{ title }}
+      - PAPERLESS_FILENAME_FORMAT="{{ correspondent }}/{{ document_type }}/{{ created_year }}/{{ created }} - {{ title }}"
       - PAPERLESS_OCR_LANGUAGE=eng
       - PAPERLESS_PROXY_SSL_HEADER=["HTTP_X_FORWARDED_PROTO", "https"]
       - PAPERLESS_REDIS=redis://paperless-ngx-broker:6379
