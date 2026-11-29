@@ -6,10 +6,7 @@
 
 	@vault host {$VAULTWARDEN_PUBLIC_HOST}
 	handle @vault {
-		route {
-			reverse_proxy /notifications/hub* vaultwarden:3012
-			reverse_proxy vaultwarden:80
-		}
+		reverse_proxy vaultwarden:80
 	}
 
 	@paperless host {$PAPERLESS_PUBLIC_HOST}
