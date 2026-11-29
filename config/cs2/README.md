@@ -35,9 +35,21 @@ Stop the server without deleting anything:
 make cs2-stop
 ```
 
-`make start` / `make stop` operate on the whole stack and include CS2. Use
-`make cs2-start` / `make cs2-stop` when you only want to control the game
-server.
+CS2 is its own Compose project (`docker-compose.cs2.yaml` at the repo root),
+separate from the 24/7 stack in `docker-compose.yaml`:
+
+- `make start`, `make stop`, `make restart` and `make restart-hard` never
+  touch the game server.
+- `make cs2-*` never touches the rest of the stack.
+- `restart: "no"` is set, so the server does not come back on reboot or after
+  an OOM kill. Run `make cs2-start` when you want it again.
+
+`make cs2-status` shows the container even while stopped, and `make cs2-down`
+removes it entirely (data in `data/cs2` is untouched).
+
+If you change `Dockerfile` or `init-server.sh`, rebuild with `make cs2-build`
+first: `make restart-hard` does not rebuild CS2, and `cs2-start` does not
+rebuild an existing image.
 
 ## Ports
 
@@ -47,7 +59,7 @@ if you want public play. Docker publishes these on `0.0.0.0` and bypasses UFW.
 ## Console
 
 ```bash
-docker attach cs2-server
+make cs2-console
 ```
 
 Detach with `Ctrl+P`, then `Ctrl+Q`. Do not use `Ctrl+C`; that stops the
@@ -68,8 +80,8 @@ For example:
 sv_password "your-password"
 ```
 
-Then restart with `docker compose restart cs2-server` (or `make cs2-stop`
-followed by `make cs2-start`).
+Then restart with `make cs2-restart` (or `make cs2-stop` followed by
+`make cs2-start`).
 
 ## Notes
 

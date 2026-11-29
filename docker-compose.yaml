@@ -636,48 +636,6 @@ services:
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
       - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
 
-  cs2-server:
-    build:
-      context: ./config/cs2
-      dockerfile: Dockerfile
-    container_name: cs2-server
-    cpus: 1.75
-    deploy:
-      resources:
-        limits:
-          cpus: 1.75
-          memory: 7G
-        reservations:
-          cpus: 0.25
-          memory: 1G
-    mem_limit: 7G
-    mem_reservation: 1G
-    memswap_limit: 7G
-    env_file:
-      - path: ./config/cs2/.env
-        required: false
-    logging:
-      driver: json-file
-      options:
-        max-size: "20m"
-        max-file: "3"
-    networks:
-      - self-host-network
-    ports:
-      - "27015:27015/udp"
-      - "27015:27015/tcp"
-    restart: unless-stopped
-    ulimits:
-      nice:
-        soft: -20
-        hard: -20
-    volumes:
-      - ./data/cs2:/cs2-data
-      - ./data/cs2-fex:/home/steam/.fex-emu
-    stdin_open: true
-    tty: true
-    entrypoint: /home/steam/init-server.sh
-
   backup:
     build: ./config/backup
     container_name: backup

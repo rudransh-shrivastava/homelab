@@ -1,4 +1,6 @@
-.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-logs grafana-export grafana-import backup-build backup-run backup-fetch
+.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down grafana-export grafana-import backup-build backup-run backup-fetch
+
+CS2 = docker compose -f docker-compose.cs2.yaml
 
 restart:
 	docker compose restart
@@ -14,17 +16,29 @@ stop:
 	docker compose stop
 
 cs2-build:
-	docker compose build cs2-server
+	$(CS2) build cs2-server
 
 cs2-start:
 	@test -f config/cs2/.env || (echo "Missing config/cs2/.env"; echo "Run: cp config/cs2/.env.example config/cs2/.env"; exit 1)
-	docker compose up -d cs2-server
+	$(CS2) up -d cs2-server
 
 cs2-stop:
-	docker compose stop cs2-server
+	$(CS2) stop cs2-server
+
+cs2-restart:
+	$(CS2) restart cs2-server
+
+cs2-status:
+	$(CS2) ps -a
 
 cs2-logs:
-	docker compose logs -f cs2-server
+	$(CS2) logs -f cs2-server
+
+cs2-console:
+	docker attach cs2-server
+
+cs2-down:
+	$(CS2) down
 
 grafana-export:
 	./scripts/grafana-dashboards.sh export
