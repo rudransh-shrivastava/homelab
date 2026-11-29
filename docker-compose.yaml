@@ -1,6 +1,6 @@
 x-backup-environment: &backup-environment
   - TZ=Asia/Kolkata
-  - BACKUP_SERVICES=vaultwarden firefly-iii paperless-ngx calibre-web readeck syncthing
+  - BACKUP_SERVICES=vaultwarden firefly-iii paperless-ngx calibre-web readeck syncthing grafana visum
   - "BACKUP_TIME=30 4 * * *"
   - FIREFLY_DB_HOST=firefly-iii-db
   - FIREFLY_DB_PASSWORD=${FIREFLY_DB_PASSWORD}
@@ -536,8 +536,6 @@ services:
     restart: unless-stopped
     volumes:
       - ./data/grafana:/var/lib/grafana
-      - ./config/grafana/provisioning/dashboards/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro
-      - ./config/grafana/dashboards:/etc/grafana/dashboards:ro
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
       - GF_SERVER_ROOT_URL=https://${GRAFANA_PUBLIC_HOST}
@@ -658,7 +656,7 @@ services:
     volumes:
       - ./data/backup:/backups
       - ./:/src:ro
-      - ./data/vaultwarden/rclone:/rclone:ro
+      - ./data/vaultwarden/rclone:/rclone
       # sqlite sources are rw (WAL mode); everything else read-only
       - ./data/vaultwarden/vw-data:/live/vaultwarden
       - ./data/firefly-iii/upload:/live/firefly-upload:ro
@@ -668,6 +666,8 @@ services:
       - ./data/readeck:/live/readeck
       - ./data/syncthing/config:/live/syncthing-config:ro
       - ./data/brain:/live/brain:ro
+      - ./data/grafana:/live/grafana
+      - ./data/visum:/live/visum
 
   # manual only: docker compose run --rm backup-restore [service ...]
   backup-restore:
@@ -695,7 +695,7 @@ services:
     volumes:
       - ./data/backup/restore:/restore
       - ./:/src:ro
-      - ./data/vaultwarden/rclone:/rclone:ro
+      - ./data/vaultwarden/rclone:/rclone
       - ./data/vaultwarden/vw-data:/live/vaultwarden
       - ./data/firefly-iii/upload:/live/firefly-upload
       - ./data/paperless-ngx/media:/live/paperless-media
@@ -704,6 +704,8 @@ services:
       - ./data/readeck:/live/readeck
       - ./data/syncthing/config:/live/syncthing-config
       - ./data/brain:/live/brain
+      - ./data/grafana:/live/grafana
+      - ./data/visum:/live/visum
 
 networks:
   self-host-network:

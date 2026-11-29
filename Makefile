@@ -1,4 +1,4 @@
-.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down grafana-export grafana-import backup-build backup-run backup-fetch
+.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list
 
 CS2 = docker compose -f docker-compose.cs2.yaml
 
@@ -40,20 +40,17 @@ cs2-console:
 cs2-down:
 	$(CS2) down
 
-grafana-export:
-	./scripts/grafana-dashboards.sh export
-
-grafana-import:
-	./scripts/grafana-dashboards.sh import
-
 RESTIC_SNAPSHOT ?= latest
 
 backup-build:
 	docker compose build backup
 	docker compose up -d backup
 
-backup-run:
+backup-create:
 	docker compose exec backup /usr/local/bin/backup.sh
 
 backup-fetch:
 	docker compose run --rm --entrypoint /bin/sh backup-restore -c 'restic -r "$$RESTIC_REPOSITORY" restore $(RESTIC_SNAPSHOT) --target /restore'
+
+backup-snapshot-list:
+	docker compose run --rm --entrypoint restic backup snapshots

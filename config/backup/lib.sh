@@ -68,3 +68,16 @@ restore_dir() {
     chown -R "$_owner" "$_dst"
     log "restored ${_dst} (owner ${_owner})"
 }
+
+# restore a single file (for database-only backups). Removes the old WAL/SHM
+# sidecars so SQLite cannot replay them over the restored database.
+restore_file() {
+    local _src="$1" _dst="$2" _owner="$3"
+    [ -f "$_src" ] || die "restore source not found: ${_src}"
+    mkdir -p "$(dirname "$_dst")"
+    cp "$_src" "$_dst"
+    chown "$_owner" "$_dst"
+    chmod 640 "$_dst"
+    rm -f "${_dst}-wal" "${_dst}-shm"
+    log "restored ${_dst} (owner ${_owner})"
+}
