@@ -10,27 +10,27 @@ if [[ -f "${ROOT_DIR}/.env" ]]; then
     set +a
 fi
 
-GRAFANA_URL="${GRAFANA_URL:-https://${TAILNET_DNS_NAME:-}/grafana}"
+GRAFANA_URL="${GRAFANA_URL:-https://${GRAFANA_PUBLIC_HOST:-}}"
 GRAFANA_URL="${GRAFANA_URL%/}"
 GRAFANA_USER="${GRAFANA_ADMIN_USER:-admin}"
 DASHBOARD_DIR="${GRAFANA_DASHBOARD_DIR:-${ROOT_DIR}/config/grafana/dashboards}"
 
 : "${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env or the environment}"
 
-if [[ -z "${GRAFANA_URL}" || "${GRAFANA_URL}" == "https:///grafana" ]]; then
-    echo "Set TAILNET_DNS_NAME in .env or provide GRAFANA_URL." >&2
+if [[ -z "${GRAFANA_URL}" || "${GRAFANA_URL}" == "https://" ]]; then
+    echo "Set GRAFANA_PUBLIC_HOST in .env or provide GRAFANA_URL." >&2
     exit 1
 fi
 
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "${WORK_DIR:-}"' EXIT
 
-GRAFANA_HOST="$(python3 -c 'import sys,urllib.parse; u=urllib.parse.urlparse(sys.argv[1]); print(u.hostname or "")' "${GRAFANA_URL}")"
+GRAFANA_URL_HOST="$(python3 -c 'import sys,urllib.parse; u=urllib.parse.urlparse(sys.argv[1]); print(u.hostname or "")' "${GRAFANA_URL}")"
 GRAFANA_PORT="$(python3 -c 'import sys,urllib.parse; u=urllib.parse.urlparse(sys.argv[1]); print(u.port or (443 if u.scheme == "https" else 80))' "${GRAFANA_URL}")"
 
 CURL=(curl -sS --fail-with-body --max-time 30 -k)
 if [[ "${GRAFANA_RESOLVE:-1}" == "1" ]]; then
-    CURL+=(--resolve "${GRAFANA_HOST}:${GRAFANA_PORT}:127.0.0.1")
+    CURL+=(--resolve "${GRAFANA_URL_HOST}:${GRAFANA_PORT}:${GRAFANA_RESOLVE_IP:-${TAILSCALE_IP:-127.0.0.1}}")
 fi
 
 usage() {

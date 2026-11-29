@@ -1,55 +1,56 @@
-{$TAILNET_DNS_NAME} {
-    handle /grafana {
-        redir * /grafana/ permanent
-    }
-    handle /grafana* {
-        reverse_proxy grafana:3000
-    }
+*.{$BASE_DOMAIN} {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+		resolvers 1.1.1.1
+	}
 
-    handle /notifications/hub* {
-        reverse_proxy vaultwarden:3012
-    }
+	@vault host {$VAULTWARDEN_PUBLIC_HOST}
+	handle @vault {
+		route {
+			reverse_proxy /notifications/hub* vaultwarden:3012
+			reverse_proxy vaultwarden:80
+		}
+	}
 
-    handle /syncthing {
-        redir * /syncthing/ permanent
-    }
-    handle /syncthing* {
-        uri strip_prefix /syncthing
-        reverse_proxy syncthing:8384
-    }
+	@paperless host {$PAPERLESS_PUBLIC_HOST}
+	handle @paperless {
+		reverse_proxy paperless-ngx:8000
+	}
 
-    handle /vaultwarden {
-        redir * /vaultwarden/ permanent
-    }
-    handle /vaultwarden/* {
-        reverse_proxy vaultwarden:80
-    }
+	@calibre host {$CALIBRE_PUBLIC_HOST}
+	handle @calibre {
+		reverse_proxy calibre-web:8083
+	}
 
-    handle /ebooks {
-        redir * /ebooks/ permanent
-    }
-    handle_path /ebooks/* {
-        reverse_proxy calibre-web:8083 {
-            header_up X-Script-Name /ebooks
-            header_up X-Scheme {scheme}
-        }
-    }
+	@readeck host {$READECK_PUBLIC_HOST}
+	handle @readeck {
+		reverse_proxy readeck:8000
+	}
 
-    handle /later {
-        redir * /later/ permanent
-    }
-    handle /later/* {
-        reverse_proxy readeck:8000
-    }
+	@grafana host {$GRAFANA_PUBLIC_HOST}
+	handle @grafana {
+		reverse_proxy grafana:3000
+	}
 
-    handle /documents {
-        redir * /documents/ permanent
-    }
-    handle /documents/* {
-        reverse_proxy paperless-ngx:8000
-    }
-}
+	@visum host {$VISUM_PUBLIC_HOST}
+	handle @visum {
+		reverse_proxy visum:8426
+	}
 
-{$TAILNET_DNS_NAME}:7777 {
-    reverse_proxy visum:8426
+	@firefly host {$FIREFLY_PUBLIC_HOST}
+	handle @firefly {
+		reverse_proxy firefly-iii:8080
+	}
+
+	@bentopdf host {$BENTOPDF_PUBLIC_HOST}
+	handle @bentopdf {
+		reverse_proxy bentopdf:8080
+	}
+
+	@syncthing host {$SYNCTHING_PUBLIC_HOST}
+	handle @syncthing {
+		reverse_proxy syncthing:8384 {
+			header_up Host {upstream_hostport}
+		}
+	}
 }

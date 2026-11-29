@@ -16,31 +16,41 @@ x-backup-environment: &backup-environment
 
 services:
   caddy:
+    build: ./config/caddy
     container_name: caddy
     cpus: 0.50
     deploy:
       resources:
         limits:
           cpus: 0.50
-          memory: 32M
+          memory: 64M
         reservations:
           cpus: 0.05
-          memory: 24M
-    mem_limit: 32M
-    mem_reservation: 24M
-    memswap_limit: 48M
+          memory: 40M
+    mem_limit: 64M
+    mem_reservation: 40M
+    memswap_limit: 96M
     depends_on:
       - vaultwarden
     environment:
-      - TAILNET_DNS_NAME=${TAILNET_DNS_NAME}
-    image: caddy:latest
+      - BASE_DOMAIN=${BASE_DOMAIN}
+      - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN}
+      - VAULTWARDEN_PUBLIC_HOST=${VAULTWARDEN_PUBLIC_HOST}
+      - PAPERLESS_PUBLIC_HOST=${PAPERLESS_PUBLIC_HOST}
+      - CALIBRE_PUBLIC_HOST=${CALIBRE_PUBLIC_HOST}
+      - READECK_PUBLIC_HOST=${READECK_PUBLIC_HOST}
+      - GRAFANA_PUBLIC_HOST=${GRAFANA_PUBLIC_HOST}
+      - VISUM_PUBLIC_HOST=${VISUM_PUBLIC_HOST}
+      - FIREFLY_PUBLIC_HOST=${FIREFLY_PUBLIC_HOST}
+      - BENTOPDF_PUBLIC_HOST=${BENTOPDF_PUBLIC_HOST}
+      - SYNCTHING_PUBLIC_HOST=${SYNCTHING_PUBLIC_HOST}
+    image: caddy-cloudflare:local
     networks:
       - self-host-network
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-      - "${TAILSCALE_IP}:7777:7777"
+      - "${TAILSCALE_IP}:80:80"
+      - "${TAILSCALE_IP}:443:443"
+      - "${TAILSCALE_IP}:443:443/udp"
     restart: unless-stopped
     volumes:
       - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile
@@ -71,8 +81,6 @@ services:
     image: ghcr.io/alam00000/bentopdf-simple:latest
     networks:
       - self-host-network
-    ports:
-      - "${TAILSCALE_IP}:8888:8080"
     restart: unless-stopped
 
   calibre-web:
@@ -116,9 +124,8 @@ services:
     mem_reservation: 64M
     memswap_limit: 384M
     environment:
-      - READECK_ALLOWED_HOSTS=${TAILNET_DNS_NAME}
-      - READECK_SERVER_BASE_URL=https://${TAILNET_DNS_NAME}/later
-      - READECK_SERVER_PREFIX=/later
+      - READECK_ALLOWED_HOSTS=${READECK_PUBLIC_HOST}
+      - READECK_SERVER_BASE_URL=https://${READECK_PUBLIC_HOST}
       - TZ=Asia/Kolkata
     image: codeberg.org/readeck/readeck:latest
     networks:
@@ -154,14 +161,12 @@ services:
       - PAPERLESS_DBNAME=paperless
       - PAPERLESS_DBPASS=${PAPERLESS_DB_PASSWORD}
       - PAPERLESS_DBUSER=paperless
-      - PAPERLESS_FORCE_SCRIPT_NAME=/documents
       - PAPERLESS_OCR_LANGUAGE=eng
       - PAPERLESS_PROXY_SSL_HEADER=["HTTP_X_FORWARDED_PROTO", "https"]
       - PAPERLESS_REDIS=redis://paperless-ngx-broker:6379
       - PAPERLESS_SECRET_KEY=${PAPERLESS_SECRET_KEY}
-      - PAPERLESS_STATIC_URL=/documents/static/
       - PAPERLESS_TIME_ZONE=Asia/Kolkata
-      - PAPERLESS_URL=https://${TAILNET_DNS_NAME}
+      - PAPERLESS_URL=https://${PAPERLESS_PUBLIC_HOST}
       - TZ=Asia/Kolkata
       - USERMAP_GID=1000
       - USERMAP_UID=1000
@@ -257,7 +262,7 @@ services:
       - TZ=Asia/Kolkata
       - APP_TIMEZONE=Asia/Kolkata
       - APP_LOG_LEVEL=notice
-      - APP_URL=https://${TAILNET_DNS_NAME}:11111
+      - APP_URL=https://${FIREFLY_PUBLIC_HOST}
       - AUDIT_LOG_LEVEL=emergency
       - DB_CONNECTION=mysql
       - DB_DATABASE=firefly
@@ -271,8 +276,6 @@ services:
     image: fireflyiii/core:latest
     networks:
       - self-host-network
-    ports:
-      - "${TAILSCALE_IP}:11111:8080"
     restart: unless-stopped
     volumes:
       - ./data/firefly-iii/upload:/var/www/html/storage/upload
@@ -380,8 +383,8 @@ services:
     mem_reservation: 40M
     memswap_limit: 96M
     environment:
-      - DOMAIN=https://${TAILNET_DNS_NAME}/vaultwarden
-      - SIGNUPS_ALLOWED=true
+      - DOMAIN=https://${VAULTWARDEN_PUBLIC_HOST}
+      - SIGNUPS_ALLOWED=false
       - WEBSOCKET_ENABLED=true
     image: vaultwarden/server:latest
     networks:
@@ -505,7 +508,7 @@ services:
       - VISUM_AUTH_JWT_SECRET=${VISUM_AUTH_JWT_SECRET}
       - VISUM_AUTH_PROVIDERS_LOCAL_PASSWORD_POLICY_MIN_LENGTH=6
       - VISUM_AUTH_PROVIDERS_LOCAL_PEPPER=${VISUM_AUTH_PROVIDERS_LOCAL_PEPPER}
-      - VISUM_BASE_URL=https://${TAILNET_DNS_NAME}:7777
+      - VISUM_BASE_URL=https://${VISUM_PUBLIC_HOST}
       - VISUM_ENCRYPTION_KEY=${VISUM_ENCRYPTION_KEY}
       - VISUM_SUPERUSER_EMAIL=${VISUM_SUPERUSER_EMAIL}
       - VISUM_SUPERUSER_PASSWORD=${VISUM_SUPERUSER_PASSWORD}
@@ -536,8 +539,8 @@ services:
       - ./config/grafana/dashboards:/etc/grafana/dashboards:ro
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
-      - GF_SERVER_ROOT_URL=https://${TAILNET_DNS_NAME}/grafana
-      - GF_SERVER_SERVE_FROM_SUB_PATH=true
+      - GF_SERVER_ROOT_URL=https://${GRAFANA_PUBLIC_HOST}
+      - GF_SERVER_SERVE_FROM_SUB_PATH=false
 
   vmalert:
     container_name: vmalert
