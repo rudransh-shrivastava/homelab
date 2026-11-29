@@ -1,5 +1,5 @@
 #builder for the image
-FROM debian:bookworm AS builder
+FROM debian:bookworm@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75 AS builder
 SHELL ["/bin/bash", "-c"]
 
 RUN apt update && DEBIAN_FRONTEND=noninteractive apt install -y git curl python3 sudo cmake ninja-build pkg-config clang llvm lld nasm libsdl2-dev libepoxy-dev libssl-dev python3-dev libstdc++-12-dev squashfs-tools squashfuse qtbase5-dev qtdeclarative5-dev qt5-qmake
@@ -17,7 +17,7 @@ RUN mkdir Build && cd Build && \
 # might downgrade to -O2 if enough issues come up
 
 #actual image properties
-FROM debian:bookworm-slim
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
 SHELL ["/bin/bash", "-c"]
 
 RUN apt update && DEBIAN_FRONTEND=noninteractive apt install -y curl python3 sudo locales unzip libsdl2-2.0-0 libepoxy0 libssl3 libstdc++6 squashfs-tools squashfuse gosu jq procps && rm -rf /var/lib/apt/lists/*

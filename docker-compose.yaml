@@ -78,7 +78,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
-    image: ghcr.io/alam00000/bentopdf-simple:latest
+    image: ghcr.io/alam00000/bentopdf-simple@sha256:3bbab98791694b77bc70ab03bf1b2ea89e568a75ef172c27d95cbdbdf810038f  # 1.31.8-alpine-slim
     networks:
       - self-host-network
     restart: unless-stopped
@@ -101,7 +101,7 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Asia/Kolkata
-    image: lscr.io/linuxserver/calibre-web:latest
+    image: lscr.io/linuxserver/calibre-web:0.6.27-ls409@sha256:8eabbc9ac4d7fcbc252434493078ba22e4e8c3aa461e11b102020b040c5fc3e6  # 0.6.27-ls409
     networks:
       - self-host-network
     restart: unless-stopped
@@ -127,7 +127,7 @@ services:
       - READECK_ALLOWED_HOSTS=${READECK_PUBLIC_HOST}
       - READECK_SERVER_BASE_URL=https://${READECK_PUBLIC_HOST}
       - TZ=Asia/Kolkata
-    image: codeberg.org/readeck/readeck:latest
+    image: codeberg.org/readeck/readeck:0.23.5@sha256:17dea468f4f713930338062f58a3a5e0d04e37d2961ddb827792e223f3db91b4  # 0.23.5
     networks:
       - self-host-network
     restart: unless-stopped
@@ -161,6 +161,7 @@ services:
       - PAPERLESS_DBNAME=paperless
       - PAPERLESS_DBPASS=${PAPERLESS_DB_PASSWORD}
       - PAPERLESS_DBUSER=paperless
+      - PAPERLESS_FILENAME_FORMAT={{ correspondent }}/{{ document_type }}/{{ created_year }}/{{ created }} - {{ title }}
       - PAPERLESS_OCR_LANGUAGE=eng
       - PAPERLESS_PROXY_SSL_HEADER=["HTTP_X_FORWARDED_PROTO", "https"]
       - PAPERLESS_REDIS=redis://paperless-ngx-broker:6379
@@ -170,7 +171,7 @@ services:
       - TZ=Asia/Kolkata
       - USERMAP_GID=1000
       - USERMAP_UID=1000
-    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9  # 3.5.1
     networks:
       - self-host-network
     restart: unless-stopped
@@ -200,7 +201,7 @@ services:
       start_period: 10s
       test: ["CMD", "valkey-cli", "ping"]
       timeout: 5s
-    image: valkey/valkey:9-alpine  # pinned; upgrade deliberately
+    image: valkey/valkey:9-alpine@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882  # 9-alpine
     networks:
       - self-host-network
     restart: unless-stopped
@@ -231,7 +232,7 @@ services:
       start_period: 20s
       test: ["CMD-SHELL", "pg_isready -U paperless -d paperless"]
       timeout: 5s
-    image: postgres:18-alpine  # pinned; upgrade deliberately
+    image: postgres:18-alpine@sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff  # 18-alpine
     networks:
       - self-host-network
     restart: unless-stopped
@@ -273,7 +274,7 @@ services:
       - LOG_CHANNEL=stack
       - STATIC_CRON_TOKEN=${STATIC_CRON_TOKEN}
       - TRUSTED_PROXIES=**
-    image: fireflyiii/core:latest
+    image: fireflyiii/core:version-6.7.9@sha256:4409f9f0f87378ba95d40811352f4f49338d276bb638c1e6d18a5579f332fbe8  # version-6.7.9
     networks:
       - self-host-network
     restart: unless-stopped
@@ -305,7 +306,7 @@ services:
       start_period: 20s
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       timeout: 5s
-    image: mariadb:13.0.2  # pinned; upgrade deliberately
+    image: mariadb:13.0.2@sha256:f4054da26e3a9dd6c8b5cc97363e544408b15c0fb369d7359c25dc04826eb6e1  # 13.0.2
     networks:
       - self-host-network
     restart: unless-stopped
@@ -313,7 +314,7 @@ services:
       - ./data/firefly-iii/db:/var/lib/mysql
 
   firefly-iii-cron:
-    image: alpine:latest
+    image: alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a  # 3.24.3
     container_name: firefly-iii-cron
     cpus: 0.50
     deploy:
@@ -358,7 +359,7 @@ services:
     mem_limit: 32M
     mem_reservation: 32M
     memswap_limit: 48M
-    image: syncthing/syncthing:latest
+    image: syncthing/syncthing:2.1.7@sha256:2b71da7c0d0a91a6ae5285ad079226fecc0a365d08b27720e1f7037b018f7546  # 2.1.7
     networks:
       - self-host-network
     restart: unless-stopped
@@ -386,7 +387,7 @@ services:
       - DOMAIN=https://${VAULTWARDEN_PUBLIC_HOST}
       - SIGNUPS_ALLOWED=false
       - WEBSOCKET_ENABLED=true
-    image: vaultwarden/server:latest
+    image: vaultwarden/server:1.37.4@sha256:efb3cde962015fcc036b2ea625242248611943b27212ebf4392841fb30fad055  # 1.37.4
     networks:
       - self-host-network
     restart: unless-stopped
@@ -407,7 +408,7 @@ services:
     mem_limit: 32M
     mem_reservation: 16M
     memswap_limit: 48M
-    image: prom/node-exporter:latest
+    image: prom/node-exporter:v1.12.1@sha256:1b4e4438faca4dd7e001dd445d161a4a2091b0fededa84093b3a8dfeae1f1be0  # v1.12.1
     networks:
       - self-host-network
     restart: unless-stopped
@@ -435,7 +436,7 @@ services:
     mem_limit: 64M
     mem_reservation: 32M
     memswap_limit: 96M
-    image: ghcr.io/google/cadvisor:v0.60.6
+    image: ghcr.io/google/cadvisor:v0.60.6@sha256:b8e7d1093144fd088f425ff003d75a4aa405de075db78dae3bc563730b1bd07a  # v0.60.6
     networks:
       - self-host-network
     restart: unless-stopped
@@ -468,7 +469,7 @@ services:
     mem_limit: 192M
     mem_reservation: 152M
     memswap_limit: 288M
-    image: victoriametrics/victoria-metrics:latest
+    image: victoriametrics/victoria-metrics:v1.147.0@sha256:40ea45a6d14b6ad9f2f1fff597309d456ff9885d77d8d1da5fd559b251db9987  # v1.147.0
     networks:
       - self-host-network
     restart: unless-stopped
@@ -494,7 +495,7 @@ services:
     mem_limit: 736M
     mem_reservation: 392M
     memswap_limit: 1104M
-    image: victoriametrics/visum:latest
+    image: victoriametrics/visum:latest@sha256:db8a1483dd5c2024cdf9a6936852ee7d7f8d3617914e09568582ded90533c416  # latest
     command: ["--config", "/etc/visum/config.yaml"]
     networks:
       - self-host-network
@@ -529,7 +530,7 @@ services:
     mem_limit: 736M
     mem_reservation: 392M
     memswap_limit: 1104M
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.1.0@sha256:121a7a9ece6dc10b969f1f96eed64b4f07dfac0d0b8abc070f7cb83bbde86f63  # 13.1.0
     networks:
       - self-host-network
     restart: unless-stopped
@@ -556,7 +557,7 @@ services:
     mem_limit: 64M
     mem_reservation: 32M
     memswap_limit: 96M
-    image: victoriametrics/vmalert:latest
+    image: victoriametrics/vmalert:v1.156.0@sha256:4fea7d1a888d4db4ff18804434ef0f3ca8eb6482e289c50d32001c2db218287c  # v1.156.0
     networks:
       - self-host-network
     restart: unless-stopped
@@ -589,7 +590,7 @@ services:
     mem_limit: 64M
     mem_reservation: 32M
     memswap_limit: 96M
-    image: prom/alertmanager:latest
+    image: prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c  # v0.35.0
     networks:
       - self-host-network
     restart: unless-stopped
