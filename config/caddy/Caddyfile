@@ -50,4 +50,9 @@
 			header_up Host {upstream_hostport}
 		}
 	}
+
+	@excalidash host {$EXCALIDASH_PUBLIC_HOST}
+	handle @excalidash {
+		reverse_proxy excalidash-frontend:8080
+	}
 }
