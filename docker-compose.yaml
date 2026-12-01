@@ -1,6 +1,6 @@
 x-backup-environment: &backup-environment
   - TZ=Asia/Kolkata
-  - BACKUP_SERVICES=vaultwarden firefly-iii paperless-ngx calibre-web readeck syncthing grafana visum excalidash
+  - BACKUP_SERVICES=vaultwarden firefly-iii paperless-ngx calibre-web readeck syncthing grafana visum excalidash memos
   - "BACKUP_TIME=30 4 * * *"
   - FIREFLY_DB_HOST=firefly-iii-db
   - FIREFLY_DB_PASSWORD=${FIREFLY_DB_PASSWORD}
@@ -45,6 +45,7 @@ services:
       - BENTOPDF_PUBLIC_HOST=${BENTOPDF_PUBLIC_HOST}
       - SYNCTHING_PUBLIC_HOST=${SYNCTHING_PUBLIC_HOST}
       - EXCALIDASH_PUBLIC_HOST=${EXCALIDASH_PUBLIC_HOST}
+      - MEMOS_PUBLIC_HOST=${MEMOS_PUBLIC_HOST}
     image: caddy-cloudflare:local
     networks:
       - self-host-network
@@ -624,6 +625,37 @@ services:
       - GF_SERVER_ROOT_URL=https://${GRAFANA_PUBLIC_HOST}
       - GF_SERVER_SERVE_FROM_SUB_PATH=false
 
+  memos:
+    container_name: memos
+    cpus: 0.50
+    deploy:
+      resources:
+        limits:
+          cpus: 0.50
+          memory: 256M
+        reservations:
+          cpus: 0.05
+          memory: 64M
+    environment:
+      - MEMOS_INSTANCE_URL=https://${MEMOS_PUBLIC_HOST}
+      - TZ=Asia/Kolkata
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:5230/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    image: neosmemo/memos:26.11.3@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274  # 26.11.3
+    mem_limit: 256M
+    mem_reservation: 64M
+    memswap_limit: 384M
+    networks:
+      - self-host-network
+    restart: unless-stopped
+    volumes:
+      - ./data/memos:/var/opt/memos
+      - ./config/memos:/etc/memos/config:ro
+
   vmalert:
     container_name: vmalert
     cpus: 0.25
@@ -752,6 +784,7 @@ services:
       - ./data/grafana:/live/grafana
       - ./data/visum:/live/visum
       - ./data/excalidash/backend:/live/excalidash
+      - ./data/memos:/live/memos
 
   # manual only: docker compose run --rm backup-restore [service ...]
   backup-restore:
@@ -791,6 +824,7 @@ services:
       - ./data/grafana:/live/grafana
       - ./data/visum:/live/visum
       - ./data/excalidash/backend:/live/excalidash
+      - ./data/memos:/live/memos
 
 networks:
   self-host-network:

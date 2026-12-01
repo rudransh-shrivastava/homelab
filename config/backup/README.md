@@ -9,7 +9,8 @@ as `visum.db`. Visum's `.env` holds `VISUM_ENCRYPTION_KEY`, which is required to
 decrypt stored connection credentials; it is captured in `meta/env` like the
 other secrets. ExcaliDash keeps its SQLite database, drawings, version history,
 uploaded images, and generated signing secrets under `/app/prisma`; the whole
-directory is backed up.
+directory is backed up. Memos keeps its SQLite database and uploaded assets under
+`/var/opt/memos`; the whole directory is backed up.
 
 ## ExcaliDash data directory
 
@@ -78,7 +79,7 @@ docker compose up -d firefly-iii-db paperless-ngx-db
 docker compose run --rm backup-restore
 
 # 8. start what you want to verify (skip caddy/cs2: no tailscale/ports here)
-docker compose up -d vaultwarden firefly-iii paperless-ngx readeck calibre-web grafana visum excalidash
+docker compose up -d vaultwarden firefly-iii paperless-ngx readeck calibre-web grafana visum excalidash memos
 ```
 
 ## Restore over a live host
@@ -114,6 +115,9 @@ docker compose run --rm --entrypoint /bin/sh backup-restore -c \
 
 docker compose run --rm --entrypoint /bin/sh backup-restore -c \
   "sqlite3 /live/excalidash/dev.db 'select count(*) from Drawing'"
+
+docker compose run --rm --entrypoint /bin/sh backup-restore -c \
+  "sqlite3 /live/memos/memos_prod.db 'select count(*) from memo'"
 ```
 
 Non-zero counts mean the round trip worked. Teardown: `docker compose down`;
