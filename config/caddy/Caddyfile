@@ -60,4 +60,9 @@
 	handle @memos {
 		reverse_proxy memos:5230
 	}
+
+	@adguard host {$ADGUARD_PUBLIC_HOST}
+	handle @adguard {
+		reverse_proxy adguardhome:80
+	}
 }

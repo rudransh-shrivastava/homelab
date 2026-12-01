@@ -10,7 +10,10 @@ decrypt stored connection credentials; it is captured in `meta/env` like the
 other secrets. ExcaliDash keeps its SQLite database, drawings, version history,
 uploaded images, and generated signing secrets under `/app/prisma`; the whole
 directory is backed up. Memos keeps its SQLite database and uploaded assets under
-`/var/opt/memos`; the whole directory is backed up.
+`/var/opt/memos`; the whole directory is backed up. AdGuard Home is backed up as
+its `conf/` directory only: `AdGuardHome.yaml` holds the admin login, upstreams,
+filter and client settings and rewrites, while `work/` is a query log, statistics
+and downloaded lists that rebuild themselves.
 
 ## ExcaliDash data directory
 
