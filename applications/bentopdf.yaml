@@ -10,7 +10,7 @@ spec:
   project: default
   source:
     path: manifests/bentopdf/base
-    repoURL: "https://github.com/rudransh-shrivastava/homelab"
+    repoURL: https://github.com/rudransh-shrivastava/homelab
     targetRevision: migrate-to-kubernetes
   syncPolicy:
     automated: {}
