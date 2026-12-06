@@ -5,6 +5,7 @@ namespace: bentopdf
 
 resources:
   - deployment.yaml
+  - ingress.yaml
   - service.yaml
 
 labels:
