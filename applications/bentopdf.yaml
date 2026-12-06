@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: bentopdf
+  namespace: argocd
+spec:
+  destination:
+    name: in-cluster
+    namespace: bentopdf
+  project: default
+  source:
+    path: manifests/bentopdf/base
+    repoURL: "https://github.com/rudransh-shrivastava/homelab"
+    targetRevision: migrate-to-kubernetes
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
