@@ -42,3 +42,10 @@ Apply the app-of-apps:
 ```bash
 kubectl apply -f applications/app-of-apps.yaml
 ```
+
+Commit and push it and then run:
+
+```bash
+kubectl delete application app-of-apps -n default
+kubectl apply -n argocd -f applications/app-of-apps.yaml
+```
