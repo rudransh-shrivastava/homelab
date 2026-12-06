@@ -1,4 +1,8 @@
+### Requirements
+
 Install k3s: https://docs.k3s.io/quick-start
+
+### Initial Setup
 
 For local convenience, change permissions of k3s config file:
 
@@ -48,4 +52,17 @@ Commit and push it and then run:
 ```bash
 kubectl delete application app-of-apps -n default
 kubectl apply -n argocd -f applications/app-of-apps.yaml
+```
+
+### Tailscale
+
+For tailscale setup, create OAuth client following [this guide](https://tailscale.com/docs/kubernetes-operator/install-operator#configure-tags-and-oauth-credentials).
+
+Then, create a secret with the credentials:
+
+```bash
+kubectl create namespace tailscale
+kubectl -n tailscale create secret generic operator-oauth \
+  --from-literal=client_id='<id>' \
+  --from-literal=client_secret='<secret>'
 ```
