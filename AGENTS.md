@@ -13,7 +13,6 @@ Do not add dumb comments in the configuration or code. Unless the user asks for 
 For example, setup docs, or things that must be kept in mind that area critical. do not write a sloppy readme that nobody reads. they're for humans.
 
 comments in the code are acceptable ONLY if they explain WHY the code is there, not what its doing.
-And they're okay only when the code looks odd, or if the user may forget why the code is there. 
-
+And they're okay only when the code looks odd, or if the user may forget why the code is there.
 
 NEVER suggest git commands unless the user asks for it, state management is our of your scope.
