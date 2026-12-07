@@ -3,8 +3,14 @@ kind: Ingress
 metadata:
   name: bentopdf
   namespace: bentopdf
+  annotations:
+    traefik.ingress.kubernetes.io/router.tls.certresolver: le
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - pdf.rudr.net
+      secretName: pdf-rudr-net-tls
   rules:
     - host: pdf.rudr.net
       http:
