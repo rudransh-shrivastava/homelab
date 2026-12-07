@@ -66,3 +66,12 @@ kubectl -n tailscale create secret generic operator-oauth \
   --from-literal=client_id='<id>' \
   --from-literal=client_secret='<secret>'
 ```
+
+### Traefik
+
+Traefik requires cloudflare API token to create records. Same permissions as `/infra/dns/README.md`.
+
+```bash
+kubectl -n kube-system create secret generic traefik-cloudflare \
+  --from-literal=CF_DNS_API_TOKEN='<token>'
+```
