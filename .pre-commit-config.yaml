@@ -1,0 +1,50 @@
+repos:
+  - repo: https://github.com/hukkin/mdformat
+    rev: 82912cdaea4fb830f751504486a7879c70526547  # 1.0.0
+    hooks:
+      - id: mdformat
+        additional_dependencies:
+          - mdformat-gfm
+          - mdformat-frontmatter
+
+  - repo: https://github.com/google/yamlfmt
+    rev: 21ca5323a9c87ee37a434e0ca908efc0a89daa07  # v0.21.0
+    hooks:
+      - id: yamlfmt
+        files: ^manifests/
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: cba56bcde1fdd01c1deb3f945e69764c291a6530  # v1.38.0
+    hooks:
+      - id: yamllint
+        files: ^manifests/
+        args:
+          - -d
+          - relaxed
+
+  - repo: https://github.com/neteye-platform/kubeconform-precommit
+    rev: 4c42d96db6f5a09d64faaa18513781ea690725e9  # v0.2.0
+    hooks:
+      - id: kubeconform-kustomize
+        files: ^manifests/
+        additional_dependencies:
+          - github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0
+          - sigs.k8s.io/kustomize/kustomize/v5@v5.8.3
+        args:
+          - manifests/*/base
+          - --
+          - -strict
+          - -ignore-missing-schemas
+          - -kubernetes-version
+          - "1.37.3"
+      - id: kubeconform
+        files: ^manifests/apps/
+        exclude: kustomization\.ya?ml$
+        additional_dependencies:
+          - github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0
+          - sigs.k8s.io/kustomize/kustomize/v5@v5.8.3
+        args:
+          - -strict
+          - -ignore-missing-schemas
+          - -kubernetes-version
+          - "1.37.3"
