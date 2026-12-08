@@ -1,6 +1,7 @@
 ### Requirements
 
 Install k3s: https://docs.k3s.io/quick-start
+Install vaultwarden-cli: https://github.com/haydonryan/vaultwarden-cli (cargo available)
 
 ### Initial Setup
 
@@ -10,6 +11,19 @@ For local convenience, change permissions of k3s config file:
 echo 'write-kubeconfig-mode: "0644"' | sudo tee /etc/rancher/k3s/config.yaml
 sudo systemctl restart k3s
 ```
+
+### Vaultwarden CLI
+
+Get the API key for homelab@rudr.net user.
+Login to vaultwarden-cli:
+
+```bash
+vw login --server https://vault.rudr.net \
+  --client-id <client_id> \
+  --client-secret <client_secret>
+```
+
+### Argo CD
 
 Install argo-cd:
 
@@ -26,19 +40,10 @@ kubectl get -n argocd secret argocd-initial-admin-secret -o jsonpath='{.data.pas
 ```
 
 Now, make a PAT with readonly scope in GitHub and apply it:
+Vaultwarden might already have it saved, run:
 
 ```bash
-kubectl create secret generic homelab-repo -n argocd \
-  --from-literal=type=git \
-  --from-literal=url=https://github.com/rudransh-shrivastava/homelab \
-  --from-literal=username=rudransh-shrivastava \
-  --from-literal=password=<PAT>
-```
-
-Label it so argocd knows about it:
-
-```bash
-kubectl label secret homelab-repo -n argocd argocd.argoproj.io/secret-type=repository
+vw interpolate -f manifests/argocd/secrets/base/secrets.yaml | kubectl apply --server-side -f -
 ```
 
 Apply the app-of-apps:
