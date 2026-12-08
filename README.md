@@ -82,6 +82,6 @@ vaultwarden-cli interpolate -f manifests/tailscale-operator/secrets/base/secrets
 Traefik requires cloudflare API token to create records. Same permissions as `/infra/dns/README.md`.
 
 ```bash
-kubectl -n kube-system create secret generic traefik-cloudflare \
-  --from-literal=CF_DNS_API_TOKEN='<token>'
+vaultwarden-cli interpolate -f manifests/traefik-config/secrets/base/secrets.yaml \
+  | kubectl apply --server-side -f -
 ```
