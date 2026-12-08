@@ -11,7 +11,7 @@ spec:
   source:
     path: applications/
     repoURL: https://github.com/rudransh-shrivastava/homelab
-    targetRevision: migrate-to-kubernetes
+    targetRevision: main
   syncPolicy:
     automated: {}
     syncOptions:
