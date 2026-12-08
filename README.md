@@ -1,7 +1,7 @@
 ### Requirements
 
-Install k3s: https://docs.k3s.io/quick-start
-Install vaultwarden-cli: https://github.com/haydonryan/vaultwarden-cli (cargo available)
+- Install k3s: https://docs.k3s.io/quick-start
+- Install vaultwarden-cli: https://github.com/haydonryan/vaultwarden-cli (cargo available)
 
 ### Initial Setup
 
