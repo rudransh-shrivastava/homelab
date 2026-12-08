@@ -486,13 +486,13 @@ services:
       resources:
         limits:
           cpus: 0.50
-          memory: 64M
+          memory: 256M
         reservations:
           cpus: 0.05
-          memory: 40M
-    mem_limit: 64M
-    mem_reservation: 40M
-    memswap_limit: 96M
+          memory: 256M
+    mem_limit: 256M
+    mem_reservation: 256M
+    memswap_limit: 256M
     environment:
       - DOMAIN=https://${VAULTWARDEN_PUBLIC_HOST}
       - SIGNUPS_ALLOWED=false
@@ -579,7 +579,7 @@ services:
     mem_limit: 192M
     mem_reservation: 152M
     memswap_limit: 288M
-    image: victoriametrics/victoria-metrics:v1.147.0@sha256:40ea45a6d14b6ad9f2f1fff597309d456ff9885d77d8d1da5fd559b251db9987  # v1.147.0
+    image: victoriametrics/victoria-metrics:v1.157.0-enterprise@sha256:15d810322c8a8667ef4e3e5fc422cf860589904453b1a0690750bbc3ba6118d2  # v1.157.0-enterprise
     networks:
       - self-host-network
     restart: unless-stopped
@@ -589,7 +589,9 @@ services:
     command:
       - "--promscrape.config=/etc/vm/scrape.yml"
       - "--storageDataPath=/victoria-metrics-data"
-      - "--retentionPeriod=15"
+      - "--retentionPeriod=10y"
+      - '--retentionFilter={job=~".+"}:15M'
+      - "--eula"
 
   visum:
     container_name: visum
@@ -605,7 +607,7 @@ services:
     mem_limit: 736M
     mem_reservation: 392M
     memswap_limit: 1104M
-    image: victoriametrics/visum:latest@sha256:db8a1483dd5c2024cdf9a6936852ee7d7f8d3617914e09568582ded90533c416  # latest
+    image: ghcr.io/victoriametrics/visum-public:v0.0.1-beta.2@sha256:03541de6f90b13629fd855fac57609611798a9c41ade5b5d0c1ec39fe522e605  # v0.0.1-beta.2
     command: ["--config", "/etc/visum/config.yaml"]
     networks:
       - self-host-network
@@ -774,6 +776,32 @@ services:
     environment:
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
       - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+
+  cron:
+    build: ./config/cron
+    container_name: cron
+    cpus: 0.25
+    deploy:
+      resources:
+        limits:
+          cpus: 0.25
+          memory: 64M
+        reservations:
+          cpus: 0.05
+          memory: 8M
+    depends_on:
+      - victoriametrics
+    environment:
+      - "CURRENCY_QUOTES=INR,EUR,GBP,JPY,CHF,AUD,CAD,SGD,CNY,NZD"
+      - "CURRENCY_SCHEDULE=5 * * * *"
+      - TZ=Asia/Kolkata
+      - VM_IMPORT_URL=http://victoriametrics:8428/api/v1/import/prometheus
+    mem_limit: 64M
+    mem_reservation: 8M
+    memswap_limit: 96M
+    networks:
+      - self-host-network
+    restart: unless-stopped
 
   backup:
     build: ./config/backup
