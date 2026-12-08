@@ -23,6 +23,12 @@ vw login --server https://vault.rudr.net \
   --client-secret <client_secret>
 ```
 
+Unlock it:
+
+```bash
+vw unlock
+```
+
 ### Argo CD
 
 Install argo-cd:
@@ -67,9 +73,8 @@ Then, create a secret with the credentials:
 
 ```bash
 kubectl create namespace tailscale
-kubectl -n tailscale create secret generic operator-oauth \
-  --from-literal=client_id='<id>' \
-  --from-literal=client_secret='<secret>'
+vaultwarden-cli interpolate -f manifests/tailscale-operator/secrets/base/secrets.yaml \
+  | kubectl apply --server-side -f -
 ```
 
 ### Traefik
