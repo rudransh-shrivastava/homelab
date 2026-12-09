@@ -777,32 +777,6 @@ services:
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
       - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
 
-  cron:
-    build: ./config/cron
-    container_name: cron
-    cpus: 0.25
-    deploy:
-      resources:
-        limits:
-          cpus: 0.25
-          memory: 64M
-        reservations:
-          cpus: 0.05
-          memory: 8M
-    depends_on:
-      - victoriametrics
-    environment:
-      - "CURRENCY_QUOTES=INR,EUR,GBP,JPY,CHF,AUD,CAD,SGD,CNY,NZD"
-      - "CURRENCY_SCHEDULE=5 * * * *"
-      - TZ=Asia/Kolkata
-      - VM_IMPORT_URL=http://victoriametrics:8428/api/v1/import/prometheus
-    mem_limit: 64M
-    mem_reservation: 8M
-    memswap_limit: 96M
-    networks:
-      - self-host-network
-    restart: unless-stopped
-
   backup:
     build: ./config/backup
     container_name: backup
