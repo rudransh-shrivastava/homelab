@@ -85,3 +85,9 @@ Traefik requires cloudflare API token to create records. Same permissions as `/i
 vaultwarden-cli interpolate -f manifests/traefik-config/secrets/base/secrets.yaml \
   | kubectl apply --server-side -f -
 ```
+
+### Grafana
+
+```bash
+vw interpolate -f manifests/grafana/secrets/base/secrets.yaml | kubectl apply --server-side -f -
+```
