@@ -16,6 +16,9 @@ spec:
     targetRevision: 0.69.0
     helm:
       releaseName: victoria-metrics-operator
+      valuesObject:
+        serviceMonitor:
+          enabled: true
   syncPolicy:
     automated: {}
     syncOptions:
