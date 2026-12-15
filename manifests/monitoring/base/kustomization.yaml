@@ -5,3 +5,6 @@ namespace: monitoring
 
 resources:
   - VMSingle.yaml
+  - node-exporter-daemonset.yaml
+  - node-exporter-service.yaml
+  - service-scrape.yml
