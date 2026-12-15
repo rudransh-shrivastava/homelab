@@ -8,4 +8,4 @@ resources:
   - kubelet-node-scrape.yaml
   - node-exporter-daemonset.yaml
   - node-exporter-service.yaml
-  - service-scrape.yml
+  - node-exporter-service-scrape.yaml
