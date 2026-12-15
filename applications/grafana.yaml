@@ -60,6 +60,8 @@ spec:
           vm:
             alert-statistics:
               url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/v1.157.0/dashboards/alert-statistics.json
+            node-exporter-full:
+              url: https://grafana.com/api/dashboards/1860/revisions/46/download
             operator:
               url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/v1.157.0/dashboards/operator.json
             vmalert:
