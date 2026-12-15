@@ -68,6 +68,8 @@ spec:
           vm:
             alert-statistics:
               url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/v1.157.0/dashboards/alert-statistics.json
+            cadvisor-exporter:
+              url: https://grafana.com/api/dashboards/14282/revisions/1/download
             node-exporter-full:
               url: https://grafana.com/api/dashboards/1860/revisions/46/download
             operator:
