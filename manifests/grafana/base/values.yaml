@@ -50,12 +50,23 @@ dashboards:
   default:
     alert-statistics:
       url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/v1.157.0/dashboards/alert-statistics.json
+    argocd:
+      url: https://grafana.com/api/dashboards/14584/revisions/1/download
+      datasource: VictoriaMetrics
     cadvisor-exporter:
       url: https://grafana.com/api/dashboards/14282/revisions/1/download
+      datasource:
+        - name: DS_PROMETHEUS
+          value: P4169E866C3094E38
     node-exporter-full:
       url: https://grafana.com/api/dashboards/1860/revisions/46/download
     operator:
       url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/v1.157.0/dashboards/operator.json
+    traefik:
+      url: https://grafana.com/api/dashboards/17347/revisions/9/download
+      datasource:
+        - name: DS_PROMETHEUS
+          value: P4169E866C3094E38
     vmalert:
       url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/v1.157.0/dashboards/vmalert.json
     victoriametrics:
