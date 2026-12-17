@@ -8,6 +8,8 @@ resources:
   - node-exporter-daemonset.yaml
   - node-exporter-service-scrape.yaml
   - node-exporter-service.yaml
+  - pvc-exporter-rbac.yaml
+  - pvc-exporter.yaml
   - vmalert.yaml
   - vmalertmanager-templates.yaml
   - vmalertmanager.yaml

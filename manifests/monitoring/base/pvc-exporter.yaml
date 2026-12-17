@@ -1,0 +1,124 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pvc-exporter-script
+data:
+  export.sh: |
+    #!/bin/sh
+    set -eu
+
+    storage_root=/var/lib/rancher/k3s/storage
+    mount_root=/host/storage
+    output=/host/textfile/pvc-usage.prom
+    tmp_output="${output}.tmp"
+    tab=$(printf '\t')
+
+    to_bytes() {
+      awk -v q="$1" 'BEGIN {
+        if (q ~ /Ki$/) { sub(/Ki$/, "", q); printf "%.0f", q * 1024 }
+        else if (q ~ /Mi$/) { sub(/Mi$/, "", q); printf "%.0f", q * 1024 * 1024 }
+        else if (q ~ /Gi$/) { sub(/Gi$/, "", q); printf "%.0f", q * 1024 * 1024 * 1024 }
+        else if (q ~ /Ti$/) { sub(/Ti$/, "", q); printf "%.0f", q * 1024 * 1024 * 1024 * 1024 }
+        else if (q ~ /K$/) { sub(/K$/, "", q); printf "%.0f", q * 1000 }
+        else if (q ~ /M$/) { sub(/M$/, "", q); printf "%.0f", q * 1000 * 1000 }
+        else if (q ~ /G$/) { sub(/G$/, "", q); printf "%.0f", q * 1000 * 1000 * 1000 }
+        else if (q ~ /T$/) { sub(/T$/, "", q); printf "%.0f", q * 1000 * 1000 * 1000 * 1000 }
+        else { printf "%.0f", q }
+      }'
+    }
+
+    kubectl get pv -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.local.path}{"\n"}{end}' > /tmp/pv-paths
+    kubectl get pvc --all-namespaces -o jsonpath='{range .items[*]}{.metadata.namespace}{"\t"}{.metadata.name}{"\t"}{.spec.resources.requests.storage}{"\t"}{.spec.volumeName}{"\n"}{end}' > /tmp/pvcs
+
+    awk -F "$tab" 'FILENAME == ARGV[1] { if ($1 != "") paths[$1] = $2; next } { if ($4 != "" && ($4 in paths)) print $1 "\t" $2 "\t" $3 "\t" paths[$4] }' /tmp/pv-paths /tmp/pvcs > /tmp/pvc-paths
+
+    : > "$tmp_output"
+    while IFS="$tab" read -r namespace name requested_quantity pv_path; do
+      case "$pv_path" in
+        "$storage_root"/*) relative_path=${pv_path#"$storage_root"/} ;;
+        *) continue ;;
+      esac
+      directory="$mount_root/$relative_path"
+      [ -d "$directory" ] || continue
+      used_kib=$(du -sk "$directory" | awk '{ print $1 }')
+      used=$((used_kib * 1024))
+      requested=$(to_bytes "$requested_quantity")
+      printf 'pvc_usage_bytes{namespace="%s",persistentvolumeclaim="%s"} %s\n' "$namespace" "$name" "$used" >> "$tmp_output"
+      printf 'pvc_requested_bytes{namespace="%s",persistentvolumeclaim="%s"} %s\n' "$namespace" "$name" "$requested" >> "$tmp_output"
+    done < /tmp/pvc-paths
+
+    mv "$tmp_output" "$output"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pvc-exporter
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: pvc-exporter
+        spec:
+          serviceAccountName: pvc-exporter
+          restartPolicy: Never
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+            seccompProfile:
+              type: RuntimeDefault
+          volumes:
+            - name: script
+              configMap:
+                name: pvc-exporter-script
+                defaultMode: 0555
+            - name: storage
+              hostPath:
+                path: /var/lib/rancher/k3s/storage
+                type: Directory
+            - name: textfile
+              hostPath:
+                path: /var/lib/node-exporter/textfile
+                type: DirectoryOrCreate
+            - name: tmp
+              emptyDir: {}
+          containers:
+            - name: exporter
+              image: alpine/k8s:1.37.3@sha256:13dc944ef9f90986517337e9145e0f25457a825ff2b5c285e06252542326e5aa
+              command:
+                - /bin/sh
+                - /scripts/export.sh
+              env:
+                - name: HOME
+                  value: /tmp
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 64Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: script
+                  mountPath: /scripts
+                  readOnly: true
+                - name: storage
+                  mountPath: /host/storage
+                  readOnly: true
+                - name: textfile
+                  mountPath: /host/textfile
+                - name: tmp
+                  mountPath: /tmp

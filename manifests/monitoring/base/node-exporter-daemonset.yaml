@@ -32,6 +32,7 @@ spec:
             - "--path.sysfs=/host/sys"
             - "--path.rootfs=/rootfs"
             - "--collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker/.+|var/lib/kubelet/.+)($|/)"
+            - "--collector.textfile.directory=/host/textfile"
           ports:
             - name: metrics
               containerPort: 9100
@@ -58,6 +59,9 @@ spec:
             - name: root
               mountPath: /rootfs
               readOnly: true
+            - name: textfile
+              mountPath: /host/textfile
+              readOnly: true
       volumes:
         - name: proc
           hostPath:
@@ -68,3 +72,7 @@ spec:
         - name: root
           hostPath:
             path: /
+        - name: textfile
+          hostPath:
+            path: /var/lib/node-exporter/textfile
+            type: DirectoryOrCreate
