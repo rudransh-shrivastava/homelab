@@ -91,3 +91,9 @@ vaultwarden-cli interpolate -f manifests/traefik-config/secrets/base/secrets.yam
 ```bash
 vw interpolate -f manifests/grafana/secrets/base/secrets.yaml | kubectl apply --server-side -f -
 ```
+
+### Alerting
+
+```bash
+vw interpolate -f manifests/monitoring/secrets/base/secrets.yaml | kubectl apply --server-side -f -
+```

@@ -4,8 +4,12 @@ kind: Kustomization
 namespace: monitoring
 
 resources:
-  - VMSingle.yaml
   - kubelet-node-scrape.yaml
   - node-exporter-daemonset.yaml
-  - node-exporter-service.yaml
   - node-exporter-service-scrape.yaml
+  - node-exporter-service.yaml
+  - vmalert.yaml
+  - vmalertmanager-templates.yaml
+  - vmalertmanager.yaml
+  - vmrule.yaml
+  - vmsingle.yaml
