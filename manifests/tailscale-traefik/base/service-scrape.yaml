@@ -1,0 +1,19 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: tailscale-traefik
+  namespace: kube-system
+spec:
+  selector:
+    matchLabels:
+      ts_proxy_type: ingress_service
+      ts_proxy_parent_name: tailscale-traefik
+      ts_proxy_parent_namespace: kube-system
+  namespaceSelector:
+    matchNames:
+      - tailscale
+  endpoints:
+    - port: metrics
+      path: /metrics
+      scheme: http
+      interval: 30s

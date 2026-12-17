@@ -5,6 +5,7 @@ metadata:
   namespace: kube-system
   annotations:
     tailscale.com/hostname: traefik
+    tailscale.com/proxy-class: tailscale-traefik
 spec:
   type: LoadBalancer
   loadBalancerClass: tailscale
