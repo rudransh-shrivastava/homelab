@@ -56,16 +56,15 @@ spec:
           dashboardproviders.yaml:
             apiVersion: 1
             providers:
-              - name: vm
+              - name: default
                 orgId: 1
-                folder: vm
                 type: file
                 disableDeletion: false
                 editable: true
                 options:
-                  path: /var/lib/grafana/dashboards/vm
+                  path: /var/lib/grafana/dashboards/default
         dashboards:
-          vm:
+          default:
             alert-statistics:
               url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/v1.157.0/dashboards/alert-statistics.json
             cadvisor-exporter:
