@@ -40,7 +40,8 @@ data:
       esac
       directory="$mount_root/$relative_path"
       [ -d "$directory" ] || continue
-      used_kib=$(du -sk "$directory" | awk '{ print $1 }')
+      du_output=$(du -sk "$directory")
+      used_kib=${du_output%%[!0-9]*}
       used=$((used_kib * 1024))
       requested=$(to_bytes "$requested_quantity")
       printf 'pvc_usage_bytes{namespace="%s",persistentvolumeclaim="%s"} %s\n' "$namespace" "$name" "$used" >> "$tmp_output"
@@ -109,6 +110,8 @@ spec:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
                 capabilities:
+                  add:
+                    - DAC_READ_SEARCH
                   drop:
                     - ALL
               volumeMounts:
