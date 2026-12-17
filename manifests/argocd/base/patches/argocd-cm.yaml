@@ -3,4 +3,5 @@ kind: ConfigMap
 metadata:
   name: argocd-cm
 data:
+  kustomize.buildOptions: --enable-helm
   url: https://argo.rudr.net

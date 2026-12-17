@@ -12,8 +12,6 @@ spec:
     path: manifests/grafana/base
     repoURL: https://github.com/rudransh-shrivastava/homelab
     targetRevision: main
-    kustomize:
-      buildOptions: --enable-helm
   syncPolicy:
     automated: {}
     syncOptions:
