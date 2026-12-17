@@ -12,5 +12,6 @@ spec:
           for: 5m
           labels:
             severity: warning
+            name: '{{ $labels.job }}{{ if $labels.pod }} ({{ $labels.pod }}){{ end }}'
           annotations:
-            summary: "Target {{ $labels.instance }} is down"
+            summary: 'Target {{ $labels.job }}{{ if $labels.pod }} ({{ $labels.pod }}){{ end }} is down'
