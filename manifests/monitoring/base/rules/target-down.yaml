@@ -1,10 +1,10 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
 metadata:
-  name: homelab
+  name: target-down
 spec:
   groups:
-    - name: homelab
+    - name: target-down
       interval: 30s
       rules:
         - alert: TargetDown

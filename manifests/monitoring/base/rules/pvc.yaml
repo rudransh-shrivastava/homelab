@@ -1,0 +1,25 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: pvc
+spec:
+  groups:
+    - name: pvc
+      interval: 30s
+      rules:
+        - alert: PVCUsageHigh
+          expr: 100 * pvc_usage_bytes / (pvc_requested_bytes > 0) > 90 unless 100 * pvc_usage_bytes / (pvc_requested_bytes > 0) >= 100
+          for: 15m
+          labels:
+            severity: warning
+            name: "{{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }}"
+          annotations:
+            summary: 'PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is {{ printf "%.1f" $value }}% full'
+        - alert: PVCFull
+          expr: 100 * pvc_usage_bytes / (pvc_requested_bytes > 0) >= 100
+          for: 5m
+          labels:
+            severity: critical
+            name: "{{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }}"
+          annotations:
+            summary: 'PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is {{ printf "%.1f" $value }}% full'
