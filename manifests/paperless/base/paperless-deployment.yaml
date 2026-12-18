@@ -90,7 +90,7 @@ spec:
             - name: PAPERLESS_TIME_ZONE
               value: Asia/Kolkata
             - name: PAPERLESS_URL
-              value: https://documents-2.rudr.net
+              value: https://documents.rudr.net
             - name: TZ
               value: Asia/Kolkata
             - name: USERMAP_GID
@@ -110,7 +110,7 @@ spec:
               port: http
               httpHeaders:
                 - name: Host
-                  value: documents-2.rudr.net
+                  value: documents.rudr.net
             initialDelaySeconds: 20
             timeoutSeconds: 5
             periodSeconds: 10

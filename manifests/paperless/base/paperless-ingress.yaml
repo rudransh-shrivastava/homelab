@@ -9,10 +9,10 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - documents-2.rudr.net
-      secretName: documents-2-rudr-net-tls
+        - documents.rudr.net
+      secretName: documents-rudr-net-tls
   rules:
-    - host: documents-2.rudr.net
+    - host: documents.rudr.net
       http:
         paths:
           - path: /
