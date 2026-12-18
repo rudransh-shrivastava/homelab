@@ -4,6 +4,8 @@ FROM postgres:18-alpine@sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c51059
 RUN apk add --no-cache \
         restic \
         rclone \
+        jq \
+        kubectl \
         mariadb-client \
         sqlite \
         git \
