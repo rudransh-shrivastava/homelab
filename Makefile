@@ -74,4 +74,4 @@ restore-memos:
 		YES="$(YES)" sh manifests/backup/restore/restore.sh
 
 tf-apply-dns:
-	CLOUDFLARE_API_TOKEN="$$(VAULTWARDEN_ALLOW_PLAINTEXT_JSON=true vw get "Cloudflare-DNS-API" | jq -r .password)" oci-run terraform -chdir=infra/dns apply
+	CLOUDFLARE_API_TOKEN="$$(vaultwarden-cli --allow-plaintext-json get "Cloudflare-DNS-API" | jq -r .password)" oci-run terraform -chdir=infra/dns apply
