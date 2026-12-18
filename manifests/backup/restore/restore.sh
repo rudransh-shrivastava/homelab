@@ -29,7 +29,9 @@ kubectl -n backup get secret backup-secrets >/dev/null 2>&1 \
 cm_name="${RESTORE_APP}-backup"
 kubectl -n "$RESTORE_NAMESPACE" get configmap "$cm_name" >/dev/null 2>&1 \
   || die "ConfigMap ${RESTORE_NAMESPACE}/${cm_name} does not exist"
-[ -n "$(kubectl -n "$RESTORE_NAMESPACE" get configmap "$cm_name" -l homelab/backup=true -o name)" ] \
+cm_label=$(kubectl -n "$RESTORE_NAMESPACE" get configmap "$cm_name" \
+  -o go-template='{{index .metadata.labels "homelab/backup"}}' 2>/dev/null || true)
+[ "$cm_label" = "true" ] \
   || die "ConfigMap ${RESTORE_NAMESPACE}/${cm_name} is missing the homelab/backup=true label"
 
 active_restores=$(kubectl get jobs -A \
