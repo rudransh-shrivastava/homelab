@@ -1,0 +1,9 @@
+{
+  "app": "readeck",
+  "deployment": "readeck",
+  "dataDir": "readeck",
+  "pvcs": [
+    {"name": "readeck-data", "mountPath": "/live/readeck", "readOnly": false}
+  ],
+  "env": []
+}

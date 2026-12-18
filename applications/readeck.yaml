@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: readeck
+  namespace: argocd
+spec:
+  destination:
+    name: in-cluster
+    namespace: readeck
+  project: default
+  source:
+    path: manifests/readeck/base
+    repoURL: https://github.com/rudransh-shrivastava/homelab
+    targetRevision: main
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
