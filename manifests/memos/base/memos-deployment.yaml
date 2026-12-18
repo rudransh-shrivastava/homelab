@@ -29,7 +29,7 @@ spec:
               containerPort: 5230
           env:
             - name: MEMOS_INSTANCE_URL
-              value: https://keep-2.rudr.net
+              value: https://keep.rudr.net
             - name: TZ
               value: Asia/Kolkata
           resources:
