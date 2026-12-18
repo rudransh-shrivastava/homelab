@@ -1,4 +1,4 @@
-.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list restore-paperless
+.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list restore-paperless tf-apply-dns
 
 CS2 = docker compose -f docker-compose.cs2.yaml
 
@@ -62,3 +62,6 @@ restore-paperless:
 	@RESTORE_APP=paperless RESTORE_NAMESPACE=paperless \
 		RESTORE_REPO=$(RESTORE_REPO) RESTORE_SNAPSHOT=$(RESTORE_SNAPSHOT) \
 		YES="$(YES)" sh manifests/backup/restore/restore.sh
+
+tf-apply-dns:
+	CLOUDFLARE_API_TOKEN="$$(VAULTWARDEN_ALLOW_PLAINTEXT_JSON=true vw get "Cloudflare-DNS-API" | jq -r .password)" oci-run terraform -chdir=infra/dns apply
