@@ -9,11 +9,6 @@
 		reverse_proxy vaultwarden:80
 	}
 
-	@paperless host {$PAPERLESS_PUBLIC_HOST}
-	handle @paperless {
-		reverse_proxy paperless-ngx:8000
-	}
-
 	@calibre host {$CALIBRE_PUBLIC_HOST}
 	handle @calibre {
 		reverse_proxy calibre-web:8083
