@@ -1,0 +1,142 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paperless
+  namespace: paperless
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: paperless
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: paperless
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: wait-for-db
+          image: postgres:18-alpine@sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff
+          command:
+            - sh
+            - -c
+            - until pg_isready -h paperless-db -p 5432 -U paperless -d paperless; do sleep 2; done
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+        - name: wait-for-broker
+          image: valkey/valkey:9-alpine@sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882
+          command:
+            - sh
+            - -c
+            - until [ "$(valkey-cli -h paperless-broker ping)" = "PONG" ]; do sleep 2; done
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+      containers:
+        - name: paperless
+          image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: PAPERLESS_ADMIN_USER
+              value: admin
+            - name: PAPERLESS_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-secrets
+                  key: admin-password
+            - name: PAPERLESS_DBENGINE
+              value: postgresql
+            - name: PAPERLESS_DBHOST
+              value: paperless-db
+            - name: PAPERLESS_DBNAME
+              value: paperless
+            - name: PAPERLESS_DBPASS
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-secrets
+                  key: db-password
+            - name: PAPERLESS_DBUSER
+              value: paperless
+            - name: PAPERLESS_FILENAME_FORMAT
+              value: "{{ correspondent }}/{{ document_type }}/{{ created_year }}/{{ created }} - {{ title }}"
+            - name: PAPERLESS_OCR_LANGUAGE
+              value: eng
+            - name: PAPERLESS_PROXY_SSL_HEADER
+              value: '["HTTP_X_FORWARDED_PROTO", "https"]'
+            - name: PAPERLESS_REDIS
+              value: redis://paperless-broker:6379
+            - name: PAPERLESS_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-secrets
+                  key: secret-key
+            - name: PAPERLESS_TIME_ZONE
+              value: Asia/Kolkata
+            - name: PAPERLESS_URL
+              value: https://documents-2.rudr.net
+            - name: TZ
+              value: Asia/Kolkata
+            - name: USERMAP_GID
+              value: "1000"
+            - name: USERMAP_UID
+              value: "1000"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2560Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 20
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 60
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          volumeMounts:
+            - name: consume
+              mountPath: /usr/src/paperless/consume
+            - name: data
+              mountPath: /usr/src/paperless/data
+            - name: export
+              mountPath: /usr/src/paperless/export
+            - name: media
+              mountPath: /usr/src/paperless/media
+      volumes:
+        - name: consume
+          persistentVolumeClaim:
+            claimName: paperless-consume
+        - name: data
+          persistentVolumeClaim:
+            claimName: paperless-data
+        - name: export
+          persistentVolumeClaim:
+            claimName: paperless-export
+        - name: media
+          persistentVolumeClaim:
+            claimName: paperless-media
