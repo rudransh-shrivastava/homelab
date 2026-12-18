@@ -92,6 +92,12 @@ vaultwarden-cli interpolate -f manifests/traefik-config/secrets/base/secrets.yam
 vw interpolate -f manifests/grafana/secrets/base/secrets.yaml | kubectl apply --server-side -f -
 ```
 
+### Paperless
+
+```bash
+vw interpolate -f manifests/paperless/secrets/base/secrets.yaml | kubectl apply --server-side -f -
+```
+
 ### Alerting
 
 ```bash
