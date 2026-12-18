@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: memos
+
+resources:
+  - memos-deployment.yaml
+  - memos-ingress.yaml
+  - memos-pvc.yaml
+  - memos-service.yaml
+
+configMapGenerator:
+  - name: memos-config
+    files:
+      - config/instance.json
+    options:
+      disableNameSuffixHash: true
+  - name: memos-backup
+    files:
+      - backup-config/spec.json
+      - backup-config/backup.sh
+      - backup-config/restore.sh
+    options:
+      disableNameSuffixHash: true
+      labels:
+        homelab/backup: "true"

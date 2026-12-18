@@ -1,0 +1,9 @@
+{
+  "app": "memos",
+  "deployment": "memos",
+  "dataDir": "memos",
+  "pvcs": [
+    {"name": "memos-data", "mountPath": "/live/memos", "readOnly": false}
+  ],
+  "env": []
+}
