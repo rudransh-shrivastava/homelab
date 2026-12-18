@@ -3,4 +3,6 @@ kind: Kustomization
 
 namespace: paperless
 
-resources: []
+resources:
+  - postgres-service.yaml
+  - postgres-statefulset.yaml
