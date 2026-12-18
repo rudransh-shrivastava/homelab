@@ -6,3 +6,5 @@ namespace: paperless
 resources:
   - postgres-service.yaml
   - postgres-statefulset.yaml
+  - valkey-service.yaml
+  - valkey-statefulset.yaml
