@@ -1,0 +1,130 @@
+{
+  "annotations": {"list": []},
+  "description": "Paperless CPU, memory and PVC usage",
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "never"},
+          "min": 0,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "id": 1,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "none"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "100 * sum(rate(container_cpu_usage_seconds_total{namespace=\"paperless\",container=\"paperless\"}[5m])) / sum(container_spec_cpu_quota{namespace=\"paperless\",container=\"paperless\"} / container_spec_cpu_period{namespace=\"paperless\",container=\"paperless\"})",
+          "legendFormat": "CPU usage",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "vector(100)",
+          "legendFormat": "CPU limit",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "CPU usage (% of limit)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "never"},
+          "min": 0,
+          "unit": "mbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "id": 2,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "none"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "sum(container_memory_working_set_bytes{namespace=\"paperless\",container=\"paperless\"}) / 1024 / 1024",
+          "legendFormat": "Memory usage",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "sum(container_spec_memory_limit_bytes{namespace=\"paperless\",container=\"paperless\"}) / 1024 / 1024",
+          "legendFormat": "Memory limit",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "Memory usage vs limit (MiB)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "never"},
+          "min": 0,
+          "unit": "gbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 8},
+      "id": 3,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "none"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "sum by (persistentvolumeclaim) (pvc_usage_bytes{namespace=\"paperless\"}) / 1024 / 1024 / 1024",
+          "legendFormat": "{{persistentvolumeclaim}} used",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "sum by (persistentvolumeclaim) (pvc_requested_bytes{namespace=\"paperless\"}) / 1024 / 1024 / 1024",
+          "legendFormat": "{{persistentvolumeclaim}} requested",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "PVC usage vs requested (GiB)",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["paperless"],
+  "templating": {"list": []},
+  "time": {"from": "now-6h", "to": "now"},
+  "timezone": "browser",
+  "title": "Paperless",
+  "uid": "paperless",
+  "version": 1
+}

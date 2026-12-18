@@ -62,10 +62,22 @@ dashboards:
       url: https://grafana.com/api/dashboards/1860/revisions/46/download
     operator:
       url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/v1.157.0/dashboards/operator.json
+    paperless:
+      url: https://raw.githubusercontent.com/rudransh-shrivastava/homelab/main/manifests/grafana/base/dashboards/paperless.json
+    postgres:
+      url: https://raw.githubusercontent.com/prometheus-community/postgres_exporter/v0.21.1/postgres_mixin/dashboards/postgres-overview.json
+      datasource:
+        - name: datasource
+          value: P4169E866C3094E38
     traefik:
       url: https://grafana.com/api/dashboards/17347/revisions/9/download
       datasource:
         - name: DS_PROMETHEUS
+          value: P4169E866C3094E38
+    valkey:
+      url: https://grafana.com/api/dashboards/14091/revisions/1/download
+      datasource:
+        - name: datasource
           value: P4169E866C3094E38
     vmalert:
       url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/v1.157.0/dashboards/vmalert.json
