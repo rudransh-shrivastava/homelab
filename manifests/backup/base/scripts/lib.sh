@@ -37,15 +37,27 @@ self_job_name() {
 
 # Prints "namespace/job" for every job matching selector with active pods.
 active_jobs() {
-  kubectl get jobs -A -l "$1" \
-    -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{"\t"}{.status.active}{"\n"}{end}' \
-    | awk -F '\t' '$2 ~ /^[1-9]/ { print $1 }'
+  _selector=$1
+  _attempts=${KUBECTL_RETRIES:-5}
+  _attempt=1
+  while [ "$_attempt" -le "$_attempts" ]; do
+    if _jobs=$(kubectl get jobs -A -l "$_selector" \
+      -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{"\t"}{.status.active}{"\n"}{end}'); then
+      printf '%s\n' "$_jobs" | awk -F '\t' '$2 ~ /^[1-9]/ { print $1 }'
+      return 0
+    fi
+    _attempt=$((_attempt + 1))
+    [ "$_attempt" -le "$_attempts" ] && sleep 1
+  done
+  return 1
 }
 
 active_jobs_other() {
-  exclude="${2:-}"
-  active_jobs "$1" | while IFS= read -r ref; do
-    [ "$ref" = "$exclude" ] || printf '%s\n' "$ref"
+  _exclude=${2:-}
+  _jobs=$(active_jobs "$1") || return 1
+  printf '%s\n' "$_jobs" | while IFS= read -r ref; do
+    [ -n "$ref" ] || continue
+    [ "$ref" = "$_exclude" ] || printf '%s\n' "$ref"
   done
 }
 

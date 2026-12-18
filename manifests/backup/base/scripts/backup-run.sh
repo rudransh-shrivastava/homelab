@@ -9,7 +9,8 @@ STAGING_ROOT=${BACKUP_STAGING_ROOT:-/staging}
 STAGING_TIMEOUT=${STAGING_TIMEOUT:-900}
 TAB=$(printf '\t')
 
-conflicts=$(active_jobs "app.kubernetes.io/name=homelab-backup,homelab/backup-lock=restore")
+conflicts=$(active_jobs "app.kubernetes.io/name=homelab-backup,homelab/backup-lock=restore") \
+  || die "cannot query jobs for restore lock"
 [ -z "$conflicts" ] || die "restore in progress: ${conflicts}"
 
 IMAGE=$(task_image)

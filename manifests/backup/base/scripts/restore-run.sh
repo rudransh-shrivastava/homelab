@@ -11,10 +11,12 @@ STAGING_ROOT=${BACKUP_STAGING_ROOT:-/staging}
 POD_NS=$(pod_namespace)
 SELF_JOB=$(self_job_name)
 
-backup_conflicts=$(active_jobs "app.kubernetes.io/name=homelab-backup,homelab/backup-lock=backup")
+backup_conflicts=$(active_jobs "app.kubernetes.io/name=homelab-backup,homelab/backup-lock=backup") \
+  || die "cannot query jobs for backup lock"
 [ -z "$backup_conflicts" ] || die "backup in progress: ${backup_conflicts}"
 
-restore_conflicts=$(active_jobs_other "app.kubernetes.io/name=homelab-backup,homelab/backup-lock=restore" "${POD_NS}/${SELF_JOB}")
+restore_conflicts=$(active_jobs_other "app.kubernetes.io/name=homelab-backup,homelab/backup-lock=restore" "${POD_NS}/${SELF_JOB}") \
+  || die "cannot query jobs for restore lock"
 [ -z "$restore_conflicts" ] || die "another restore in progress: ${restore_conflicts}"
 
 cm_name="${RESTORE_APP}-backup"

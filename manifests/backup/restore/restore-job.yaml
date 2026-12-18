@@ -25,6 +25,27 @@ spec:
         runAsGroup: 0
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        - name: rclone-config
+          image: ghcr.io/rudransh-shrivastava/homelab-backup:latest
+          imagePullPolicy: Always
+          command:
+            - /bin/sh
+            - -c
+            - cp /rclone-secret/rclone.conf /rclone/rclone.conf && chmod 0600 /rclone/rclone.conf
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: rclone-secret
+              mountPath: /rclone-secret
+              readOnly: true
+            - name: rclone
+              mountPath: /rclone
       containers:
         - name: restore
           image: ghcr.io/rudransh-shrivastava/homelab-backup:latest
@@ -86,7 +107,6 @@ spec:
               mountPath: /staging
             - name: rclone
               mountPath: /rclone
-              readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
@@ -99,6 +119,8 @@ spec:
             path: /var/lib/homelab-backup/staging
             type: DirectoryOrCreate
         - name: rclone
+          emptyDir: {}
+        - name: rclone-secret
           secret:
             secretName: backup-secrets
             items:
