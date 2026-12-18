@@ -8,6 +8,7 @@ resources:
   - paperless-ingress.yaml
   - paperless-pvcs.yaml
   - paperless-service.yaml
+  - metrics-exporters.yaml
   - postgres-service.yaml
   - postgres-statefulset.yaml
   - valkey-service.yaml
