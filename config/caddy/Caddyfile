@@ -14,11 +14,6 @@
 		reverse_proxy calibre-web:8083
 	}
 
-	@readeck host {$READECK_PUBLIC_HOST}
-	handle @readeck {
-		reverse_proxy readeck:8000
-	}
-
 	@grafana host {$GRAFANA_PUBLIC_HOST}
 	handle @grafana {
 		reverse_proxy grafana:3000
@@ -49,11 +44,6 @@
 	@excalidash host {$EXCALIDASH_PUBLIC_HOST}
 	handle @excalidash {
 		reverse_proxy excalidash-frontend:8080
-	}
-
-	@memos host {$MEMOS_PUBLIC_HOST}
-	handle @memos {
-		reverse_proxy memos:5230
 	}
 
 	@adguard host {$ADGUARD_PUBLIC_HOST}

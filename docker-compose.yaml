@@ -1,6 +1,6 @@
 x-backup-environment: &backup-environment
   - TZ=Asia/Kolkata
-  - BACKUP_SERVICES=vaultwarden firefly-iii calibre-web readeck syncthing grafana visum excalidash adguardhome memos
+  - BACKUP_SERVICES=vaultwarden firefly-iii calibre-web syncthing grafana visum excalidash adguardhome
   - "BACKUP_TIME=30 4 * * *"
   - FIREFLY_DB_HOST=firefly-iii-db
   - FIREFLY_DB_PASSWORD=${FIREFLY_DB_PASSWORD}
@@ -61,14 +61,12 @@ services:
       - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN}
       - VAULTWARDEN_PUBLIC_HOST=${VAULTWARDEN_PUBLIC_HOST}
       - CALIBRE_PUBLIC_HOST=${CALIBRE_PUBLIC_HOST}
-      - READECK_PUBLIC_HOST=${READECK_PUBLIC_HOST}
       - GRAFANA_PUBLIC_HOST=${GRAFANA_PUBLIC_HOST}
       - VISUM_PUBLIC_HOST=${VISUM_PUBLIC_HOST}
       - FIREFLY_PUBLIC_HOST=${FIREFLY_PUBLIC_HOST}
       - BENTOPDF_PUBLIC_HOST=${BENTOPDF_PUBLIC_HOST}
       - SYNCTHING_PUBLIC_HOST=${SYNCTHING_PUBLIC_HOST}
       - EXCALIDASH_PUBLIC_HOST=${EXCALIDASH_PUBLIC_HOST}
-      - MEMOS_PUBLIC_HOST=${MEMOS_PUBLIC_HOST}
     image: caddy-cloudflare:local
     networks:
       - self-host-network
@@ -215,31 +213,6 @@ services:
     networks:
       - self-host-network
     restart: unless-stopped
-
-  readeck:
-    container_name: readeck
-    cpus: 0.50
-    deploy:
-      resources:
-        limits:
-          cpus: 0.50
-          memory: 256M
-        reservations:
-          cpus: 0.05
-          memory: 64M
-    mem_limit: 256M
-    mem_reservation: 64M
-    memswap_limit: 384M
-    environment:
-      - READECK_ALLOWED_HOSTS=${READECK_PUBLIC_HOST}
-      - READECK_SERVER_BASE_URL=https://${READECK_PUBLIC_HOST}
-      - TZ=Asia/Kolkata
-    image: codeberg.org/readeck/readeck:0.23.5@sha256:17dea468f4f713930338062f58a3a5e0d04e37d2961ddb827792e223f3db91b4  # 0.23.5
-    networks:
-      - self-host-network
-    restart: unless-stopped
-    volumes:
-      - ./data/readeck:/readeck
 
   firefly-iii:
     container_name: firefly-iii
@@ -545,37 +518,6 @@ services:
       - GF_SERVER_ROOT_URL=https://${GRAFANA_PUBLIC_HOST}
       - GF_SERVER_SERVE_FROM_SUB_PATH=false
 
-  memos:
-    container_name: memos
-    cpus: 0.50
-    deploy:
-      resources:
-        limits:
-          cpus: 0.50
-          memory: 256M
-        reservations:
-          cpus: 0.05
-          memory: 64M
-    environment:
-      - MEMOS_INSTANCE_URL=https://${MEMOS_PUBLIC_HOST}
-      - TZ=Asia/Kolkata
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:5230/healthz"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 15s
-    image: neosmemo/memos:26.11.3@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274  # 26.11.3
-    mem_limit: 256M
-    mem_reservation: 64M
-    memswap_limit: 384M
-    networks:
-      - self-host-network
-    restart: unless-stopped
-    volumes:
-      - ./data/memos:/var/opt/memos
-      - ./config/memos:/etc/memos/config:ro
-
   vmalert:
     container_name: vmalert
     cpus: 0.25
@@ -697,14 +639,12 @@ services:
       - ./data/firefly-iii/upload:/live/firefly-upload:ro
       - ./data/calibre-web/config:/live/calibre-config
       - ./data/calibre-web/books:/live/calibre-books
-      - ./data/readeck:/live/readeck
       - ./data/syncthing/config:/live/syncthing-config:ro
       - ./data/brain:/live/brain:ro
       - ./data/grafana:/live/grafana
       - ./data/visum:/live/visum
       - ./data/excalidash/backend:/live/excalidash
       - ./data/adguardhome/conf:/live/adguardhome
-      - ./data/memos:/live/memos
 
   # manual only: docker compose run --rm backup-restore [service ...]
   backup-restore:
@@ -737,14 +677,12 @@ services:
       - ./data/firefly-iii/upload:/live/firefly-upload
       - ./data/calibre-web/config:/live/calibre-config
       - ./data/calibre-web/books:/live/calibre-books
-      - ./data/readeck:/live/readeck
       - ./data/syncthing/config:/live/syncthing-config
       - ./data/brain:/live/brain
       - ./data/grafana:/live/grafana
       - ./data/visum:/live/visum
       - ./data/excalidash/backend:/live/excalidash
       - ./data/adguardhome/conf:/live/adguardhome
-      - ./data/memos:/live/memos
 
 networks:
   self-host-network:
