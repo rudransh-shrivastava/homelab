@@ -12,6 +12,11 @@ configMapGenerator:
       - dashboards/paperless.json
     options:
       disableNameSuffixHash: true
+  - name: cluster-dashboards
+    files:
+      - dashboards/cluster.json
+    options:
+      disableNameSuffixHash: true
 
 helmCharts:
   - name: grafana

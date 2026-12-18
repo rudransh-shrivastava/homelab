@@ -53,8 +53,16 @@ dashboardProviders:
         editable: true
         options:
           path: /var/lib/grafana/dashboards/paperless
+      - name: cluster
+        orgId: 1
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/cluster
 dashboardsConfigMaps:
   paperless: paperless-dashboards
+  cluster: cluster-dashboards
 dashboards:
   default:
     alert-statistics:

@@ -1,0 +1,168 @@
+{
+  "annotations": {"list": []},
+  "description": "Cluster-wide pod CPU and memory from cAdvisor and PVC usage",
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "never"},
+          "min": 0,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "id": 1,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "100 * sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{container!=\"\",container!=\"POD\"}[5m])) / (sum by (namespace, pod) (container_spec_cpu_quota{container!=\"\",container!=\"POD\"} / container_spec_cpu_period{container!=\"\",container!=\"POD\"}) > 0)",
+          "legendFormat": "{{namespace}}/{{pod}}",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "vector(100)",
+          "legendFormat": "Limit",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "CPU usage by pod (% of limit)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "never"},
+          "min": 0,
+          "unit": "mbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "id": 2,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "sum by (namespace, pod) (container_memory_working_set_bytes{container!=\"\",container!=\"POD\"}) / 1024 / 1024",
+          "legendFormat": "{{namespace}}/{{pod}} usage",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "(sum by (namespace, pod) (container_spec_memory_limit_bytes{container!=\"\",container!=\"POD\"}) / 1024 / 1024) > 0",
+          "legendFormat": "{{namespace}}/{{pod}} limit",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "Memory usage vs limit by pod (MiB)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "never"},
+          "decimals": 2,
+          "min": 0,
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8},
+      "id": 3,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{container!=\"\",container!=\"POD\"}[5m]))",
+          "legendFormat": "{{namespace}}/{{pod}} usage",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "sum by (namespace, pod) (container_spec_cpu_quota{container!=\"\",container!=\"POD\"} / container_spec_cpu_period{container!=\"\",container!=\"POD\"}) > 0",
+          "legendFormat": "{{namespace}}/{{pod}} limit",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "CPU usage vs limit by pod (cores)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "never"},
+          "min": 0,
+          "unit": "gbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 16},
+      "id": 4,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "sum by (namespace, persistentvolumeclaim) (pvc_usage_bytes) / 1024 / 1024 / 1024",
+          "legendFormat": "{{namespace}}/{{persistentvolumeclaim}} used",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "P4169E866C3094E38"},
+          "editorMode": "code",
+          "expr": "sum by (namespace, persistentvolumeclaim) (pvc_requested_bytes) / 1024 / 1024 / 1024",
+          "legendFormat": "{{namespace}}/{{persistentvolumeclaim}} requested",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "PVC usage vs requested (GiB)",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["cluster", "resources"],
+  "templating": {"list": []},
+  "time": {"from": "now-6h", "to": "now"},
+  "timezone": "browser",
+  "title": "All Deployments Overview",
+  "uid": "all-deployments-overview",
+  "version": 1
+}
