@@ -133,7 +133,7 @@ while IFS="$TAB" read -r ns cm_name; do
               ] + ((.pvcs // []) | to_entries | map({
                 name: ("pvc-" + (.key | tostring)),
                 mountPath: .value.mountPath,
-                readOnly: true
+                readOnly: (if (.value | has("readOnly")) then .value.readOnly else true end)
               })))
             }],
             volumes: ([
@@ -141,7 +141,10 @@ while IFS="$TAB" read -r ns cm_name; do
               { name: "app-config", configMap: { name: $cm, defaultMode: 365 } }
             ] + ((.pvcs // []) | to_entries | map({
               name: ("pvc-" + (.key | tostring)),
-              persistentVolumeClaim: { claimName: .value.name, readOnly: true }
+              persistentVolumeClaim: {
+                claimName: .value.name,
+                readOnly: (if (.value | has("readOnly")) then .value.readOnly else true end)
+              }
             })))
           }
         }
