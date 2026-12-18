@@ -76,13 +76,13 @@ cp data/backup/restore/backups/current/meta/env .env
 
 # 6. start ONLY the databases first, so they initialize with the
 #    restored passwords (with the minimal .env they'd init empty)
-docker compose up -d firefly-iii-db paperless-ngx-db
+docker compose up -d firefly-iii-db
 
 # 7. apply everything — fresh box, nothing running to stop
 docker compose run --rm backup-restore
 
 # 8. start what you want to verify (skip caddy/cs2: no tailscale/ports here)
-docker compose up -d vaultwarden firefly-iii paperless-ngx readeck calibre-web grafana visum excalidash memos
+docker compose up -d vaultwarden firefly-iii readeck calibre-web grafana visum excalidash memos
 ```
 
 ## Restore over a live host
