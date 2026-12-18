@@ -28,9 +28,9 @@ spec:
               containerPort: 8000
           env:
             - name: READECK_ALLOWED_HOSTS
-              value: read-2.rudr.net
+              value: read.rudr.net
             - name: READECK_SERVER_BASE_URL
-              value: https://read-2.rudr.net
+              value: https://read.rudr.net
             - name: TZ
               value: Asia/Kolkata
           resources:
@@ -46,7 +46,7 @@ spec:
               port: http
               httpHeaders:
                 - name: Host
-                  value: read-2.rudr.net
+                  value: read.rudr.net
             initialDelaySeconds: 10
             timeoutSeconds: 5
             periodSeconds: 10
