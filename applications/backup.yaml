@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: backup
+  namespace: argocd
+spec:
+  destination:
+    name: in-cluster
+    namespace: backup
+  project: default
+  source:
+    path: manifests/backup/base
+    repoURL: https://github.com/rudransh-shrivastava/homelab
+    targetRevision: main
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

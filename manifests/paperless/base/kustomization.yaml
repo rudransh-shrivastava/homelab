@@ -12,3 +12,14 @@ resources:
   - postgres-statefulset.yaml
   - valkey-service.yaml
   - valkey-statefulset.yaml
+
+configMapGenerator:
+  - name: paperless-backup
+    files:
+      - backup-config/spec.json
+      - backup-config/backup.sh
+      - backup-config/restore.sh
+    options:
+      disableNameSuffixHash: true
+      labels:
+        homelab/backup: "true"

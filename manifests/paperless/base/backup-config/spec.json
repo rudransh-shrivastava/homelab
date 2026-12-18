@@ -1,0 +1,15 @@
+{
+  "app": "paperless",
+  "deployment": "paperless",
+  "dataDir": "paperless-ngx",
+  "pvcs": [
+    {"name": "paperless-media", "mountPath": "/live/paperless-media"},
+    {"name": "paperless-data", "mountPath": "/live/paperless-data"}
+  ],
+  "env": [
+    {"name": "PAPERLESS_DB_HOST", "value": "paperless-db"},
+    {"name": "PAPERLESS_DB_USER", "value": "paperless"},
+    {"name": "PAPERLESS_DB_NAME", "value": "paperless"},
+    {"name": "PAPERLESS_DB_PASSWORD", "secret": "paperless-secrets", "key": "db-password"}
+  ]
+}

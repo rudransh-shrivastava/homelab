@@ -103,3 +103,22 @@ vw interpolate -f manifests/paperless/secrets/base/secrets.yaml | kubectl apply 
 ```bash
 vw interpolate -f manifests/monitoring/secrets/base/secrets.yaml | kubectl apply --server-side -f -
 ```
+
+### Backups
+
+The backup image is built from `config/backup` and published to
+`ghcr.io/rudransh-shrivastava/homelab-backup:latest` on pushes to `main`.
+
+Apply the backup credentials:
+
+```bash
+vw interpolate -f manifests/backup/secrets/base/secrets.yaml | kubectl apply --server-side -f -
+```
+
+Restore Paperless:
+
+```bash
+make restore-paperless                    # latest snapshot from the old Docker repo
+make restore-paperless RESTORE_REPO=k8s   # latest snapshot from the new Kubernetes repo
+make restore-paperless RESTORE_SNAPSHOT=<snapshot-id>
+```

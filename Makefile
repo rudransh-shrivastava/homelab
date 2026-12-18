@@ -1,4 +1,4 @@
-.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list
+.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list restore-paperless
 
 CS2 = docker compose -f docker-compose.cs2.yaml
 
@@ -54,3 +54,11 @@ backup-fetch:
 
 backup-snapshot-list:
 	docker compose run --rm --entrypoint restic backup snapshots
+
+RESTORE_REPO ?= legacy
+RESTORE_SNAPSHOT ?= latest
+
+restore-paperless:
+	@RESTORE_APP=paperless RESTORE_NAMESPACE=paperless \
+		RESTORE_REPO=$(RESTORE_REPO) RESTORE_SNAPSHOT=$(RESTORE_SNAPSHOT) \
+		YES="$(YES)" sh manifests/backup/restore/restore.sh
