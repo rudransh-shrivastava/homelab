@@ -46,6 +46,15 @@ dashboardProviders:
         editable: true
         options:
           path: /var/lib/grafana/dashboards/default
+      - name: paperless
+        orgId: 1
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/paperless
+dashboardsConfigMaps:
+  paperless: paperless-dashboards
 dashboards:
   default:
     alert-statistics:
@@ -62,8 +71,6 @@ dashboards:
       url: https://grafana.com/api/dashboards/1860/revisions/46/download
     operator:
       url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/v1.157.0/dashboards/operator.json
-    paperless:
-      url: https://raw.githubusercontent.com/rudransh-shrivastava/homelab/main/manifests/grafana/base/dashboards/paperless.json
     postgres:
       url: https://raw.githubusercontent.com/prometheus-community/postgres_exporter/v0.21.1/postgres_mixin/dashboards/postgres-overview.json
       datasource:

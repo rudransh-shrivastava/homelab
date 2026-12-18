@@ -6,6 +6,13 @@ namespace: monitoring
 resources:
   - service-scrape.yaml
 
+configMapGenerator:
+  - name: paperless-dashboards
+    files:
+      - dashboards/paperless.json
+    options:
+      disableNameSuffixHash: true
+
 helmCharts:
   - name: grafana
     repo: https://grafana-community.github.io/helm-charts/
