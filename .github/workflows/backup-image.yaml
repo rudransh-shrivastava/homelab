@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - config/backup/**
+      - docker/backup/**
       - .github/workflows/backup-image.yaml
   workflow_dispatch:
 
@@ -34,7 +34,7 @@ jobs:
           password: ${{ env.GHCR_TOKEN }}
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: config/backup
+          context: docker/backup
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |

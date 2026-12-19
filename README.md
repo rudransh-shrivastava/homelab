@@ -118,7 +118,7 @@ vw interpolate -f manifests/monitoring/secrets/base/secrets.yaml | kubectl apply
 
 ### Backups
 
-The backup image is built from `config/backup` and published to
+The backup image is built from `docker/backup` and published to
 `ghcr.io/rudransh-shrivastava/homelab-backup:latest` on pushes to `main`.
 
 Apply the backup credentials:
