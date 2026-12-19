@@ -1,0 +1,9 @@
+{
+  "app": "adguardhome",
+  "deployment": "adguardhome",
+  "dataDir": "adguardhome",
+  "pvcs": [
+    {"name": "adguardhome-conf", "mountPath": "/live/adguardhome", "readOnly": false}
+  ],
+  "env": []
+}
