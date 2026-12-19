@@ -1,0 +1,57 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: node
+spec:
+  groups:
+    - name: node
+      interval: 30s
+      rules:
+        - alert: NodeFilesystemHigh
+          expr: 100 * (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"}) > 85
+          for: 15m
+          labels:
+            severity: warning
+            name: '{{ $labels.instance }} {{ $labels.mountpoint }}'
+          annotations:
+            summary: 'Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is {{ printf "%.1f" $value }}% full'
+        - alert: NodeFilesystemCritical
+          expr: 100 * (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"}) > 95
+          for: 10m
+          labels:
+            severity: critical
+            name: '{{ $labels.instance }} {{ $labels.mountpoint }}'
+          annotations:
+            summary: 'Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is {{ printf "%.1f" $value }}% full'
+        - alert: NodeFilesystemInodesHigh
+          expr: 100 * (1 - node_filesystem_files_free{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"} / node_filesystem_files{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"}) > 85
+          for: 15m
+          labels:
+            severity: warning
+            name: '{{ $labels.instance }} {{ $labels.mountpoint }}'
+          annotations:
+            summary: 'Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is using {{ printf "%.1f" $value }}% of inodes'
+        - alert: NodeFilesystemInodesCritical
+          expr: 100 * (1 - node_filesystem_files_free{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"} / node_filesystem_files{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"}) > 95
+          for: 10m
+          labels:
+            severity: critical
+            name: '{{ $labels.instance }} {{ $labels.mountpoint }}'
+          annotations:
+            summary: 'Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is using {{ printf "%.1f" $value }}% of inodes'
+        - alert: NodeMemoryHigh
+          expr: 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 15
+          for: 10m
+          labels:
+            severity: warning
+            name: '{{ $labels.instance }}'
+          annotations:
+            summary: 'Available memory on {{ $labels.instance }} is {{ printf "%.1f" $value }}%'
+        - alert: NodeMemoryCritical
+          expr: 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 5
+          for: 5m
+          labels:
+            severity: critical
+            name: '{{ $labels.instance }}'
+          annotations:
+            summary: 'Available memory on {{ $labels.instance }} is {{ printf "%.1f" $value }}%'

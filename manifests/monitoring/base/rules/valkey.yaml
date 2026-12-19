@@ -1,0 +1,25 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: valkey
+spec:
+  groups:
+    - name: valkey
+      interval: 30s
+      rules:
+        - alert: ValkeyDown
+          expr: redis_up == 0
+          for: 2m
+          labels:
+            severity: critical
+            name: '{{ $labels.job }}'
+          annotations:
+            summary: 'Valkey {{ $labels.job }} is down'
+        - alert: ValkeyMemoryHigh
+          expr: 100 * container_memory_working_set_bytes{container="valkey"} / (container_spec_memory_limit_bytes{container="valkey"} > 0) > 85
+          for: 15m
+          labels:
+            severity: warning
+            name: '{{ $labels.namespace }}/{{ $labels.pod }}'
+          annotations:
+            summary: 'Valkey {{ $labels.namespace }}/{{ $labels.pod }} is using {{ printf "%.1f" $value }}% of its memory limit'

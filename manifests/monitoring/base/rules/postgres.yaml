@@ -1,0 +1,25 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: postgres
+spec:
+  groups:
+    - name: postgres
+      interval: 30s
+      rules:
+        - alert: PostgresDown
+          expr: pg_up == 0
+          for: 2m
+          labels:
+            severity: critical
+            name: '{{ $labels.job }}'
+          annotations:
+            summary: 'PostgreSQL {{ $labels.job }} is down'
+        - alert: PostgresConnectionsHigh
+          expr: 100 * sum by (job) (pg_stat_database_numbackends) / on(job) max by (job) (pg_settings_max_connections) > 80
+          for: 15m
+          labels:
+            severity: warning
+            name: '{{ $labels.job }}'
+          annotations:
+            summary: 'PostgreSQL {{ $labels.job }} is using {{ printf "%.1f" $value }}% of max_connections'

@@ -1,0 +1,17 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: argocd
+spec:
+  groups:
+    - name: argocd
+      interval: 30s
+      rules:
+        - alert: ArgoAppUnhealthy
+          expr: argocd_app_info{health_status!="Healthy"} == 1
+          for: 15m
+          labels:
+            severity: warning
+            name: '{{ $labels.name }}'
+          annotations:
+            summary: 'Argo CD application {{ $labels.name }} is {{ $labels.health_status }}'
