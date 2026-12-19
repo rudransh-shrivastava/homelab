@@ -74,6 +74,21 @@ job_name=${job_ref#*/}
 [ -n "$job_name" ] || die "restore job name is empty"
 
 echo "restore: created backup/${job_name}"
+
+log_pid=""
+cleanup_logs() {
+  if [ -n "$log_pid" ]; then
+    kill "$log_pid" 2>/dev/null || true
+    wait "$log_pid" 2>/dev/null || true
+    log_pid=""
+  fi
+}
+trap cleanup_logs EXIT INT TERM HUP
+
+kubectl -n backup logs -f -l "job-name=${job_name}" \
+  --pod-running-timeout=5m --tail=-1 &
+log_pid=$!
+
 timeout=${RESTORE_WAIT_TIMEOUT:-1800}
 elapsed=0
 result=timeout
@@ -93,8 +108,12 @@ while [ "$elapsed" -lt "$timeout" ]; do
   elapsed=$((elapsed + 2))
 done
 
-echo "restore: logs"
-kubectl -n backup logs -l "job-name=$job_name" --tail=-1 2>&1 || true
+if [ "$result" = "timeout" ]; then
+  cleanup_logs
+else
+  wait "$log_pid" 2>/dev/null || true
+  log_pid=""
+fi
 
 [ "$result" = "ok" ] || die "restore job backup/${job_name} finished with ${result}"
 echo "restore: complete (job backup/${job_name})"
