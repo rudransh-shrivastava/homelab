@@ -59,15 +59,11 @@ make backup-fetch
 # 5. every real secret comes back from inside the backup itself
 cp data/backup/restore/backups/current/meta/env .env
 
-# 6. start ONLY the databases first, so they initialize with the
-#    restored passwords (with the minimal .env they'd init empty)
-docker compose up -d firefly-iii-db
-
-# 7. apply everything — fresh box, nothing running to stop
+# 6. apply everything — fresh box, nothing running to stop
 docker compose run --rm backup-restore
 
-# 8. start what you want to verify (skip caddy/cs2: no tailscale/ports here)
-docker compose up -d vaultwarden firefly-iii grafana visum
+# 7. start what you want to verify (skip caddy/cs2: no tailscale/ports here)
+docker compose up -d vaultwarden grafana visum
 ```
 
 ## Restore over a live host
@@ -91,9 +87,6 @@ restore every service in `BACKUP_SERVICES`.
 ```sh
 docker compose run --rm --entrypoint /bin/sh backup-restore -c \
   "sqlite3 /live/vaultwarden/db.sqlite3 'select count(*) from ciphers'"
-
-docker compose run --rm --entrypoint /bin/sh backup-restore -c \
-  'mariadb -h firefly-iii-db -u firefly -p"$FIREFLY_DB_PASSWORD" firefly -e "select count(*) from transactions"'
 
 docker compose run --rm --entrypoint /bin/sh backup-restore -c \
   "sqlite3 /live/grafana/grafana.db 'select count(*) from dashboard'"
