@@ -55,6 +55,8 @@ kind: Service
 metadata:
   name: paperless-db-exporter
   namespace: paperless
+  labels:
+    app.kubernetes.io/name: paperless-db-exporter
 spec:
   selector:
     app.kubernetes.io/name: paperless-db-exporter
@@ -131,6 +133,8 @@ kind: Service
 metadata:
   name: paperless-broker-exporter
   namespace: paperless
+  labels:
+    app.kubernetes.io/name: paperless-broker-exporter
 spec:
   selector:
     app.kubernetes.io/name: paperless-broker-exporter
