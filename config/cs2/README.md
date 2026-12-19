@@ -36,11 +36,9 @@ make cs2-stop
 ```
 
 CS2 is its own Compose project (`docker-compose.cs2.yaml` at the repo root),
-separate from the 24/7 stack in `docker-compose.yaml`:
+independent from the Kubernetes workloads managed by Argo CD:
 
-- `make start`, `make stop`, `make restart` and `make restart-hard` never
-  touch the game server.
-- `make cs2-*` never touches the rest of the stack.
+- `make cs2-*` only manages the game server.
 - `restart: "no"` is set, so the server does not come back on reboot or after
   an OOM kill. Run `make cs2-start` when you want it again.
 
@@ -48,8 +46,7 @@ separate from the 24/7 stack in `docker-compose.yaml`:
 removes it entirely (data in `data/cs2` is untouched).
 
 If you change `Dockerfile` or `init-server.sh`, rebuild with `make cs2-build`
-first: `make restart-hard` does not rebuild CS2, and `cs2-start` does not
-rebuild an existing image.
+first: `cs2-start` does not rebuild an existing image.
 
 ## Ports
 
