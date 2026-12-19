@@ -1,6 +1,4 @@
-.PHONY: backup-now clean-backup-jobs restore-adguardhome restore-calibre-web restore-excalidash restore-firefly-iii restore-memos restore-paperless restore-readeck restore-vaultwarden tf-apply-dns
-
-include docker/cs2/Makefile
+.PHONY: backup-now clean-backup-jobs restore-adguardhome restore-calibre-web restore-excalidash restore-firefly-iii restore-memos restore-paperless restore-readeck restore-vaultwarden
 
 backup-now:
 	@job=$$(kubectl -n backup create job --from=cronjob/homelab-backup "homelab-backup-manual-$$(date +%s)" -o name) || exit $$?; \
@@ -65,5 +63,3 @@ restore-vaultwarden:
 		RESTORE_REPO=$(RESTORE_REPO) RESTORE_SNAPSHOT=$(RESTORE_SNAPSHOT) \
 		YES="$(YES)" sh manifests/backup/restore/restore.sh
 
-tf-apply-dns:
-	CLOUDFLARE_API_TOKEN="$$(vaultwarden-cli --allow-plaintext-json get "Cloudflare-DNS-API" | jq -r .password)" oci-run terraform -chdir=infra/dns apply

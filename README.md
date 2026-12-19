@@ -79,7 +79,7 @@ vaultwarden-cli interpolate -f manifests/tailscale-operator/secrets/base/secrets
 
 ### Traefik
 
-Traefik requires cloudflare API token to create records. Same permissions as `/infra/dns/README.md`.
+Traefik requires cloudflare API token to create records. Same permissions as `dns/README.md` in the `homelab-infra` repository.
 
 ```bash
 vaultwarden-cli interpolate -f manifests/traefik-config/secrets/base/secrets.yaml \
