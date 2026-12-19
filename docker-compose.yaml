@@ -1,6 +1,6 @@
 x-backup-environment: &backup-environment
   - TZ=Asia/Kolkata
-  - BACKUP_SERVICES=vaultwarden firefly-iii calibre-web syncthing grafana visum excalidash adguardhome
+  - BACKUP_SERVICES=vaultwarden firefly-iii calibre-web syncthing grafana visum adguardhome
   - "BACKUP_TIME=30 4 * * *"
   - FIREFLY_DB_HOST=firefly-iii-db
   - FIREFLY_DB_PASSWORD=${FIREFLY_DB_PASSWORD}
@@ -66,7 +66,6 @@ services:
       - FIREFLY_PUBLIC_HOST=${FIREFLY_PUBLIC_HOST}
       - BENTOPDF_PUBLIC_HOST=${BENTOPDF_PUBLIC_HOST}
       - SYNCTHING_PUBLIC_HOST=${SYNCTHING_PUBLIC_HOST}
-      - EXCALIDASH_PUBLIC_HOST=${EXCALIDASH_PUBLIC_HOST}
     image: caddy-cloudflare:local
     networks:
       - self-host-network
@@ -131,88 +130,6 @@ services:
     volumes:
       - ./data/calibre-web/config:/config
       - ./data/calibre-web/books:/books
-
-  excalidash-backend:
-    container_name: excalidash-backend
-    cpus: 0.50
-    deploy:
-      resources:
-        limits:
-          cpus: 0.50
-          memory: 512M
-        reservations:
-          cpus: 0.05
-          memory: 128M
-    environment:
-      - API_KEY_HASH_PEPPER=${EXCALIDASH_API_KEY_HASH_PEPPER}
-      - AUTH_MODE=local
-      - CSRF_SECRET=${EXCALIDASH_CSRF_SECRET}
-      - DATABASE_PROVIDER=sqlite
-      - DATABASE_URL=file:/app/prisma/dev.db
-      - FRONTEND_URL=https://${EXCALIDASH_PUBLIC_HOST}
-      - JWT_SECRET=${EXCALIDASH_JWT_SECRET}
-      - NODE_ENV=production
-      - PORT=8000
-      - TRUST_PROXY=1
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "require('http').get('http://127.0.0.1:8000/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))",
-        ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
-    image: zimengxiong/excalidash-backend:0.7.0@sha256:f0160bc2b28d24e8ec4ab8d07eeaea357e4c524e983b1fbf6f712503ca5fe17f  # 0.7.0
-    init: true
-    mem_limit: 512M
-    mem_reservation: 128M
-    memswap_limit: 768M
-    networks:
-      - self-host-network
-    restart: unless-stopped
-    volumes:
-      - ./data/excalidash/backend:/app/prisma
-
-  excalidash-frontend:
-    container_name: excalidash-frontend
-    cpus: 0.50
-    deploy:
-      resources:
-        limits:
-          cpus: 0.50
-          memory: 64M
-        reservations:
-          cpus: 0.05
-          memory: 32M
-    depends_on:
-      - excalidash-backend
-    environment:
-      - BACKEND_URL=excalidash-backend:8000
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "wget",
-          "--quiet",
-          "--tries=1",
-          "--spider",
-          "http://127.0.0.1:8080",
-        ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    image: zimengxiong/excalidash-frontend:0.7.0@sha256:c528f96807a20d865f15a99938833a49a0611ed0fd9913c571b8a5303b420641  # 0.7.0
-    mem_limit: 64M
-    mem_reservation: 32M
-    memswap_limit: 96M
-    networks:
-      - self-host-network
-    restart: unless-stopped
 
   firefly-iii:
     container_name: firefly-iii
@@ -643,7 +560,6 @@ services:
       - ./data/brain:/live/brain:ro
       - ./data/grafana:/live/grafana
       - ./data/visum:/live/visum
-      - ./data/excalidash/backend:/live/excalidash
       - ./data/adguardhome/conf:/live/adguardhome
 
   # manual only: docker compose run --rm backup-restore [service ...]
@@ -681,7 +597,6 @@ services:
       - ./data/brain:/live/brain
       - ./data/grafana:/live/grafana
       - ./data/visum:/live/visum
-      - ./data/excalidash/backend:/live/excalidash
       - ./data/adguardhome/conf:/live/adguardhome
 
 networks:
