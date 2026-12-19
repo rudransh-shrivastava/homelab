@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: firefly-iii
+
+resources:
+  - firefly-iii-cronjob.yaml
+  - firefly-iii-deployment.yaml
+  - firefly-iii-ingress.yaml
+  - firefly-iii-service.yaml
+  - mariadb-service.yaml
+  - mariadb-statefulset.yaml
+  - firefly-iii-pvcs.yaml
+
+configMapGenerator:
+  - name: firefly-iii-backup
+    files:
+      - backup-config/spec.json
+      - backup-config/backup.sh
+      - backup-config/restore.sh
+    options:
+      disableNameSuffixHash: true
+      labels:
+        homelab/backup: "true"

@@ -1,0 +1,14 @@
+{
+  "app": "firefly-iii",
+  "deployment": "firefly-iii",
+  "dataDir": "firefly-iii",
+  "pvcs": [
+    {"name": "firefly-iii-upload", "mountPath": "/live/firefly-upload", "readOnly": true}
+  ],
+  "env": [
+    {"name": "FIREFLY_DB_HOST", "value": "firefly-iii-db"},
+    {"name": "FIREFLY_DB_USER", "value": "firefly"},
+    {"name": "FIREFLY_DB_NAME", "value": "firefly"},
+    {"name": "FIREFLY_DB_PASSWORD", "secret": "firefly-iii-secrets", "key": "db-password"}
+  ]
+}

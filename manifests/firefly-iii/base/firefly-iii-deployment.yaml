@@ -1,0 +1,125 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: firefly-iii
+  namespace: firefly-iii
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: firefly-iii
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: firefly-iii
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 33
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: wait-for-db
+          image: mariadb:13.0.2@sha256:f4054da26e3a9dd6c8b5cc97363e544408b15c0fb369d7359c25dc04826eb6e1
+          command:
+            - sh
+            - -c
+            - until mariadb -h firefly-iii-db -P 3306 -u firefly -e 'SELECT 1' firefly >/dev/null 2>&1; do sleep 2; done
+          env:
+            - name: MYSQL_PWD
+              valueFrom:
+                secretKeyRef:
+                  name: firefly-iii-secrets
+                  key: db-password
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+      containers:
+        - name: firefly-iii
+          image: fireflyiii/core:version-6.7.9@sha256:4409f9f0f87378ba95d40811352f4f49338d276bb638c1e6d18a5579f332fbe8
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: APP_DEBUG
+              value: "false"
+            - name: APP_ENV
+              value: production
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: firefly-iii-secrets
+                  key: app-key
+            - name: TZ
+              value: Asia/Kolkata
+            - name: APP_TIMEZONE
+              value: Asia/Kolkata
+            - name: APP_LOG_LEVEL
+              value: notice
+            - name: APP_URL
+              value: https://money-2.rudr.net
+            - name: AUDIT_LOG_LEVEL
+              value: emergency
+            - name: DB_CONNECTION
+              value: mysql
+            - name: DB_DATABASE
+              value: firefly
+            - name: DB_HOST
+              value: firefly-iii-db
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: firefly-iii-secrets
+                  key: db-password
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_USERNAME
+              value: firefly
+            - name: LOG_CHANNEL
+              value: stack
+            - name: STATIC_CRON_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: firefly-iii-secrets
+                  key: static-cron-token
+            - name: TRUSTED_PROXIES
+              value: "**"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: money-2.rudr.net
+            initialDelaySeconds: 30
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 60
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          volumeMounts:
+            - name: upload
+              mountPath: /var/www/html/storage/upload
+      volumes:
+        - name: upload
+          persistentVolumeClaim:
+            claimName: firefly-iii-upload
