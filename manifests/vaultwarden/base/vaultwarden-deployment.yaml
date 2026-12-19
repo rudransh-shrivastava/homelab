@@ -28,7 +28,7 @@ spec:
               containerPort: 80
           env:
             - name: DOMAIN
-              value: https://vault-2.rudr.net
+              value: https://vault.rudr.net
             - name: SIGNUPS_ALLOWED
               value: "false"
             - name: WEBSOCKET_ENABLED

@@ -9,10 +9,10 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - vault-2.rudr.net
-      secretName: vault-2-rudr-net-tls
+        - vault.rudr.net
+      secretName: vault-rudr-net-tls
   rules:
-    - host: vault-2.rudr.net
+    - host: vault.rudr.net
       http:
         paths:
           - path: /
