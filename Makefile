@@ -1,4 +1,4 @@
-.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list backup-now restore-paperless restore-readeck restore-memos restore-excalidash tf-apply-dns
+.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list backup-now clean-backup-jobs restore-paperless restore-readeck restore-memos restore-excalidash tf-apply-dns
 
 CS2 = docker compose -f docker-compose.cs2.yaml
 
@@ -60,6 +60,20 @@ backup-now:
 	job=$${job#*/}; \
 	echo "backup: created backup/$$job"; \
 	kubectl -n backup logs -f -l "job-name=$$job" --pod-running-timeout=5m --tail=-1
+
+clean-backup-jobs:
+	@jobs=$$(kubectl get jobs -A -l app.kubernetes.io/name=homelab-backup \
+		-o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{"\t"}{.status.active}{"\t"}{.status.succeeded}{"\t"}{.status.failed}{"\n"}{end}' \
+		| awk -F '\t' '($$2=="" || $$2=="0") && (($$3+0)>=1 || ($$4+0)>=1) { print $$1 }'); \
+	if [ -z "$$jobs" ]; then \
+		echo "cleanup: no completed jobs"; \
+		exit 0; \
+	fi; \
+	echo "cleanup: deleting completed jobs:"; \
+	printf '%s\n' "$$jobs"; \
+	printf '%s\n' "$$jobs" | while IFS=/ read -r ns name; do \
+		kubectl -n "$$ns" delete job "$$name" --ignore-not-found; \
+	done
 
 RESTORE_REPO ?= legacy
 RESTORE_SNAPSHOT ?= latest
