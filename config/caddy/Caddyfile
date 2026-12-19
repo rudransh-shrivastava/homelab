@@ -19,11 +19,6 @@
 		reverse_proxy visum:8426
 	}
 
-	@firefly host {$FIREFLY_PUBLIC_HOST}
-	handle @firefly {
-		reverse_proxy firefly-iii:8080
-	}
-
 	@bentopdf host {$BENTOPDF_PUBLIC_HOST}
 	handle @bentopdf {
 		reverse_proxy bentopdf:8080
