@@ -7,10 +7,7 @@ Grafana is backed up as `grafana.db` only. Installed plugins are deliberately no
 copied: they are large and can be reinstalled after a restore. Visum is backed up
 as `visum.db`. Visum's `.env` holds `VISUM_ENCRYPTION_KEY`, which is required to
 decrypt stored connection credentials; it is captured in `meta/env` like the
-other secrets. AdGuard Home is backed up as
-its `conf/` directory only: `AdGuardHome.yaml` holds the admin login, upstreams,
-filter and client settings and rewrites, while `work/` is a query log, statistics
-and downloaded lists that rebuild themselves.
+other secrets.
 
 ## Grafana plugins
 
