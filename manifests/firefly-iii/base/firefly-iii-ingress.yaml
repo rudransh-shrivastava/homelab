@@ -9,10 +9,10 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - money-2.rudr.net
-      secretName: money-2-rudr-net-tls
+        - money.rudr.net
+      secretName: money-rudr-net-tls
   rules:
-    - host: money-2.rudr.net
+    - host: money.rudr.net
       http:
         paths:
           - path: /

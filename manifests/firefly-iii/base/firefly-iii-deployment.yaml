@@ -64,7 +64,7 @@ spec:
             - name: APP_LOG_LEVEL
               value: notice
             - name: APP_URL
-              value: https://money-2.rudr.net
+              value: https://money.rudr.net
             - name: AUDIT_LOG_LEVEL
               value: emergency
             - name: DB_CONNECTION
@@ -104,7 +104,7 @@ spec:
               port: http
               httpHeaders:
                 - name: Host
-                  value: money-2.rudr.net
+                  value: money.rudr.net
             initialDelaySeconds: 30
             timeoutSeconds: 5
             periodSeconds: 10
