@@ -1,19 +1,6 @@
-.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list backup-now clean-backup-jobs restore-adguardhome restore-calibre-web restore-excalidash restore-firefly-iii restore-memos restore-paperless restore-readeck restore-vaultwarden tf-apply-dns
+.PHONY: cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-now clean-backup-jobs restore-adguardhome restore-calibre-web restore-excalidash restore-firefly-iii restore-memos restore-paperless restore-readeck restore-vaultwarden tf-apply-dns
 
 CS2 = docker compose -f docker-compose.cs2.yaml
-
-restart:
-	docker compose restart
-
-restart-hard:
-	docker compose down
-	docker compose up -d --build
-
-start:
-	docker compose up -d
-
-stop:
-	docker compose stop
 
 cs2-build:
 	$(CS2) build cs2-server
@@ -39,21 +26,6 @@ cs2-console:
 
 cs2-down:
 	$(CS2) down
-
-RESTIC_SNAPSHOT ?= latest
-
-backup-build:
-	docker compose build backup
-	docker compose up -d backup
-
-backup-create:
-	docker compose exec backup /usr/local/bin/backup.sh
-
-backup-fetch:
-	docker compose run --rm --entrypoint /bin/sh backup-restore -c 'restic -r "$$RESTIC_REPOSITORY" restore $(RESTIC_SNAPSHOT) --target /restore'
-
-backup-snapshot-list:
-	docker compose run --rm --entrypoint restic backup snapshots
 
 backup-now:
 	@job=$$(kubectl -n backup create job --from=cronjob/homelab-backup "homelab-backup-manual-$$(date +%s)" -o name) || exit $$?; \
