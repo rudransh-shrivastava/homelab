@@ -34,7 +34,6 @@ services:
       - VAULTWARDEN_PUBLIC_HOST=${VAULTWARDEN_PUBLIC_HOST}
       - GRAFANA_PUBLIC_HOST=${GRAFANA_PUBLIC_HOST}
       - VISUM_PUBLIC_HOST=${VISUM_PUBLIC_HOST}
-      - BENTOPDF_PUBLIC_HOST=${BENTOPDF_PUBLIC_HOST}
       - SYNCTHING_PUBLIC_HOST=${SYNCTHING_PUBLIC_HOST}
     image: caddy-cloudflare:local
     networks:
@@ -49,31 +48,6 @@ services:
       - ./data/caddy/data:/data
       - ./data/caddy/config:/config
       - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
-
-  bentopdf:
-    container_name: bentopdf
-    cpus: 0.50
-    deploy:
-      resources:
-        limits:
-          cpus: 0.50
-          memory: 64M
-        reservations:
-          cpus: 0.05
-          memory: 32M
-    mem_limit: 64M
-    mem_reservation: 32M
-    memswap_limit: 96M
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    image: ghcr.io/alam00000/bentopdf-simple@sha256:3bbab98791694b77bc70ab03bf1b2ea89e568a75ef172c27d95cbdbdf810038f  # 1.31.8-alpine-slim
-    networks:
-      - self-host-network
-    restart: unless-stopped
 
   syncthing:
     container_name: syncthing

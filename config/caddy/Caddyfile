@@ -19,11 +19,6 @@
 		reverse_proxy visum:8426
 	}
 
-	@bentopdf host {$BENTOPDF_PUBLIC_HOST}
-	handle @bentopdf {
-		reverse_proxy bentopdf:8080
-	}
-
 	@syncthing host {$SYNCTHING_PUBLIC_HOST}
 	handle @syncthing {
 		reverse_proxy syncthing:8384 {
