@@ -98,6 +98,12 @@ vw interpolate -f manifests/grafana/secrets/base/secrets.yaml | kubectl apply --
 vw interpolate -f manifests/paperless/secrets/base/secrets.yaml | kubectl apply --server-side -f -
 ```
 
+### ExcaliDash
+
+```bash
+vw interpolate -f manifests/excalidash/secrets/base/secrets.yaml | kubectl apply --server-side -f -
+```
+
 ### Alerting
 
 ```bash
