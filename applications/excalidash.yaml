@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: excalidash
+  namespace: argocd
+spec:
+  destination:
+    name: in-cluster
+    namespace: excalidash
+  project: default
+  source:
+    path: manifests/excalidash/base
+    repoURL: https://github.com/rudransh-shrivastava/homelab
+    targetRevision: main
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

@@ -1,0 +1,9 @@
+{
+  "app": "excalidash",
+  "deployment": "excalidash-backend",
+  "dataDir": "excalidash",
+  "pvcs": [
+    {"name": "excalidash-data", "mountPath": "/live/excalidash", "readOnly": false}
+  ],
+  "env": []
+}

@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: excalidash-backend
+  namespace: excalidash
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: excalidash-backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: excalidash-backend
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: backend
+          image: zimengxiong/excalidash-backend:0.7.0@sha256:f0160bc2b28d24e8ec4ab8d07eeaea357e4c524e983b1fbf6f712503ca5fe17f
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: API_KEY_HASH_PEPPER
+              valueFrom:
+                secretKeyRef:
+                  name: excalidash-secrets
+                  key: api-key-hash-pepper
+            - name: AUTH_MODE
+              value: local
+            - name: CSRF_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: excalidash-secrets
+                  key: csrf-secret
+            - name: DATABASE_PROVIDER
+              value: sqlite
+            - name: DATABASE_URL
+              value: file:/app/prisma/dev.db
+            - name: FRONTEND_URL
+              value: https://draw-2.rudr.net
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: excalidash-secrets
+                  key: jwt-secret
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "8000"
+            - name: TRUST_PROXY
+              value: "1"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          volumeMounts:
+            - name: data
+              mountPath: /app/prisma
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: excalidash-data

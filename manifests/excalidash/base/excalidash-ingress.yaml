@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: excalidash
+  namespace: excalidash
+  annotations:
+    traefik.ingress.kubernetes.io/router.tls.certresolver: le
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - draw-2.rudr.net
+      secretName: draw-2-rudr-net-tls
+  rules:
+    - host: draw-2.rudr.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: excalidash-frontend
+                port:
+                  name: http
