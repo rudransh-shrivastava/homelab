@@ -1,4 +1,4 @@
-.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list restore-paperless restore-readeck restore-memos tf-apply-dns
+.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list restore-paperless restore-readeck restore-memos restore-excalidash tf-apply-dns
 
 CS2 = docker compose -f docker-compose.cs2.yaml
 
@@ -70,6 +70,11 @@ restore-readeck:
 
 restore-memos:
 	@RESTORE_APP=memos RESTORE_NAMESPACE=memos \
+		RESTORE_REPO=$(RESTORE_REPO) RESTORE_SNAPSHOT=$(RESTORE_SNAPSHOT) \
+		YES="$(YES)" sh manifests/backup/restore/restore.sh
+
+restore-excalidash:
+	@RESTORE_APP=excalidash RESTORE_NAMESPACE=excalidash \
 		RESTORE_REPO=$(RESTORE_REPO) RESTORE_SNAPSHOT=$(RESTORE_SNAPSHOT) \
 		YES="$(YES)" sh manifests/backup/restore/restore.sh
 
