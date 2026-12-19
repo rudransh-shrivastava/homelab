@@ -14,11 +14,4 @@
 		reverse_proxy visum:8426
 	}
 
-	@syncthing host {$SYNCTHING_PUBLIC_HOST}
-	handle @syncthing {
-		reverse_proxy syncthing:8384 {
-			header_up Host {upstream_hostport}
-		}
-	}
-
 }

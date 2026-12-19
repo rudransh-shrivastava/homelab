@@ -1,6 +1,6 @@
 x-backup-environment: &backup-environment
   - TZ=Asia/Kolkata
-  - BACKUP_SERVICES=syncthing grafana visum
+  - BACKUP_SERVICES=grafana visum
   - "BACKUP_TIME=30 4 * * *"
   - RESTIC_REPOSITORY=${RESTIC_REPOSITORY:-rclone:gdrive-shr:/backups/restic}
   - RESTIC_PASSWORD=${RESTIC_PASSWORD}
@@ -31,7 +31,6 @@ services:
       - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN}
       - GRAFANA_PUBLIC_HOST=${GRAFANA_PUBLIC_HOST}
       - VISUM_PUBLIC_HOST=${VISUM_PUBLIC_HOST}
-      - SYNCTHING_PUBLIC_HOST=${SYNCTHING_PUBLIC_HOST}
     image: caddy-cloudflare:local
     networks:
       - self-host-network
@@ -46,30 +45,6 @@ services:
       - ./data/caddy/config:/config
       - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
 
-  syncthing:
-    container_name: syncthing
-    cpus: 0.50
-    deploy:
-      resources:
-        limits:
-          cpus: 0.50
-          memory: 32M
-        reservations:
-          cpus: 0.05
-          memory: 32M
-    mem_limit: 32M
-    mem_reservation: 32M
-    memswap_limit: 48M
-    image: syncthing/syncthing:2.1.7@sha256:2b71da7c0d0a91a6ae5285ad079226fecc0a365d08b27720e1f7037b018f7546  # 2.1.7
-    networks:
-      - self-host-network
-    restart: unless-stopped
-    user: "1000:1000"
-    volumes:
-      - ./data/syncthing/config:/var/syncthing/config
-      - ./data/syncthing/data:/var/syncthing
-      - ./data/brain:/brain
-  
   node-exporter:
     container_name: node-exporter
     cpus: 0.50
@@ -336,8 +311,6 @@ services:
       - ./:/src:ro
       - ./data/vaultwarden/rclone:/rclone
       # sqlite sources are rw (WAL mode); everything else read-only
-      - ./data/syncthing/config:/live/syncthing-config:ro
-      - ./data/brain:/live/brain:ro
       - ./data/grafana:/live/grafana
       - ./data/visum:/live/visum
 
@@ -368,8 +341,6 @@ services:
       - ./data/backup/restore:/restore
       - ./:/src:ro
       - ./data/vaultwarden/rclone:/rclone
-      - ./data/syncthing/config:/live/syncthing-config
-      - ./data/brain:/live/brain
       - ./data/grafana:/live/grafana
       - ./data/visum:/live/visum
 
