@@ -9,10 +9,10 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - draw-2.rudr.net
-      secretName: draw-2-rudr-net-tls
+        - draw.rudr.net
+      secretName: draw-rudr-net-tls
   rules:
-    - host: draw-2.rudr.net
+    - host: draw.rudr.net
       http:
         paths:
           - path: /
