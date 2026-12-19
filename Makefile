@@ -1,4 +1,4 @@
-.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list backup-now clean-backup-jobs restore-adguardhome restore-calibre-web restore-excalidash restore-memos restore-paperless restore-readeck tf-apply-dns
+.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list backup-now clean-backup-jobs restore-adguardhome restore-calibre-web restore-excalidash restore-firefly-iii restore-memos restore-paperless restore-readeck tf-apply-dns
 
 CS2 = docker compose -f docker-compose.cs2.yaml
 
@@ -90,6 +90,11 @@ restore-calibre-web:
 
 restore-excalidash:
 	@RESTORE_APP=excalidash RESTORE_NAMESPACE=excalidash \
+		RESTORE_REPO=$(RESTORE_REPO) RESTORE_SNAPSHOT=$(RESTORE_SNAPSHOT) \
+		YES="$(YES)" sh manifests/backup/restore/restore.sh
+
+restore-firefly-iii:
+	@RESTORE_APP=firefly-iii RESTORE_NAMESPACE=firefly-iii \
 		RESTORE_REPO=$(RESTORE_REPO) RESTORE_SNAPSHOT=$(RESTORE_SNAPSHOT) \
 		YES="$(YES)" sh manifests/backup/restore/restore.sh
 
