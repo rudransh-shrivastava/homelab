@@ -4,11 +4,6 @@
 		resolvers 1.1.1.1
 	}
 
-	@vault host {$VAULTWARDEN_PUBLIC_HOST}
-	handle @vault {
-		reverse_proxy vaultwarden:80
-	}
-
 	@grafana host {$GRAFANA_PUBLIC_HOST}
 	handle @grafana {
 		reverse_proxy grafana:3000

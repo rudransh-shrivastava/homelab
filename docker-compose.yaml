@@ -1,6 +1,6 @@
 x-backup-environment: &backup-environment
   - TZ=Asia/Kolkata
-  - BACKUP_SERVICES=vaultwarden syncthing grafana visum
+  - BACKUP_SERVICES=syncthing grafana visum
   - "BACKUP_TIME=30 4 * * *"
   - RESTIC_REPOSITORY=${RESTIC_REPOSITORY:-rclone:gdrive-shr:/backups/restic}
   - RESTIC_PASSWORD=${RESTIC_PASSWORD}
@@ -26,12 +26,9 @@ services:
     mem_limit: 64M
     mem_reservation: 40M
     memswap_limit: 96M
-    depends_on:
-      - vaultwarden
     environment:
       - BASE_DOMAIN=${BASE_DOMAIN}
       - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN}
-      - VAULTWARDEN_PUBLIC_HOST=${VAULTWARDEN_PUBLIC_HOST}
       - GRAFANA_PUBLIC_HOST=${GRAFANA_PUBLIC_HOST}
       - VISUM_PUBLIC_HOST=${VISUM_PUBLIC_HOST}
       - SYNCTHING_PUBLIC_HOST=${SYNCTHING_PUBLIC_HOST}
@@ -73,31 +70,6 @@ services:
       - ./data/syncthing/data:/var/syncthing
       - ./data/brain:/brain
   
-  vaultwarden:
-    container_name: vaultwarden
-    cpus: 0.50
-    deploy:
-      resources:
-        limits:
-          cpus: 0.50
-          memory: 256M
-        reservations:
-          cpus: 0.05
-          memory: 256M
-    mem_limit: 256M
-    mem_reservation: 256M
-    memswap_limit: 256M
-    environment:
-      - DOMAIN=https://${VAULTWARDEN_PUBLIC_HOST}
-      - SIGNUPS_ALLOWED=false
-      - WEBSOCKET_ENABLED=true
-    image: vaultwarden/server:1.37.4@sha256:efb3cde962015fcc036b2ea625242248611943b27212ebf4392841fb30fad055  # 1.37.4
-    networks:
-      - self-host-network
-    restart: unless-stopped
-    volumes:
-      - ./data/vaultwarden/vw-data:/data
-
   node-exporter:
     container_name: node-exporter
     cpus: 0.50
@@ -364,7 +336,6 @@ services:
       - ./:/src:ro
       - ./data/vaultwarden/rclone:/rclone
       # sqlite sources are rw (WAL mode); everything else read-only
-      - ./data/vaultwarden/vw-data:/live/vaultwarden
       - ./data/syncthing/config:/live/syncthing-config:ro
       - ./data/brain:/live/brain:ro
       - ./data/grafana:/live/grafana
@@ -397,7 +368,6 @@ services:
       - ./data/backup/restore:/restore
       - ./:/src:ro
       - ./data/vaultwarden/rclone:/rclone
-      - ./data/vaultwarden/vw-data:/live/vaultwarden
       - ./data/syncthing/config:/live/syncthing-config
       - ./data/brain:/live/brain
       - ./data/grafana:/live/grafana
