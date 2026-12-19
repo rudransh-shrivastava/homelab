@@ -1,4 +1,4 @@
-.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list restore-paperless restore-readeck restore-memos restore-excalidash tf-apply-dns
+.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list backup-now restore-paperless restore-readeck restore-memos restore-excalidash tf-apply-dns
 
 CS2 = docker compose -f docker-compose.cs2.yaml
 
@@ -54,6 +54,12 @@ backup-fetch:
 
 backup-snapshot-list:
 	docker compose run --rm --entrypoint restic backup snapshots
+
+backup-now:
+	@job=$$(kubectl -n backup create job --from=cronjob/homelab-backup "homelab-backup-manual-$$(date +%s)" -o name) || exit $$?; \
+	job=$${job#*/}; \
+	echo "backup: created backup/$$job"; \
+	kubectl -n backup logs -f -l "job-name=$$job" --pod-running-timeout=5m --tail=-1
 
 RESTORE_REPO ?= legacy
 RESTORE_SNAPSHOT ?= latest
