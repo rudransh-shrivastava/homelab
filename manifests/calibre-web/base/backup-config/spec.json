@@ -1,0 +1,10 @@
+{
+  "app": "calibre-web",
+  "deployment": "calibre-web",
+  "dataDir": "calibre-web",
+  "pvcs": [
+    {"name": "calibre-web-config", "mountPath": "/live/calibre-config", "readOnly": false},
+    {"name": "calibre-web-books", "mountPath": "/live/calibre-books", "readOnly": true}
+  ],
+  "env": []
+}
