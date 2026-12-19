@@ -63,7 +63,7 @@ cp data/backup/restore/backups/current/meta/env .env
 docker compose run --rm backup-restore
 
 # 7. start what you want to verify (skip caddy/cs2: no tailscale/ports here)
-docker compose up -d vaultwarden grafana visum
+docker compose up -d grafana visum
 ```
 
 ## Restore over a live host
@@ -85,9 +85,6 @@ restore every service in `BACKUP_SERVICES`.
 ## Verify
 
 ```sh
-docker compose run --rm --entrypoint /bin/sh backup-restore -c \
-  "sqlite3 /live/vaultwarden/db.sqlite3 'select count(*) from ciphers'"
-
 docker compose run --rm --entrypoint /bin/sh backup-restore -c \
   "sqlite3 /live/grafana/grafana.db 'select count(*) from dashboard'"
 
