@@ -1,12 +1,11 @@
-Do not start, stop, edit, restart or build ANY running containers, images or anything related to docker.
-The user will apply terraform configuration, restart docker containers, stop or start them on its own.
-Do not run these commands as they risk breaking production.
-Do not run make targets as they can alter state of docker.
+The user applies Terraform, Kubernetes manifests, Argo CD syncs, and starts or stops workloads on their own.
+Do not run mutating commands (`kubectl apply/delete`, `terraform apply`, restore/backup jobs, or make targets that can alter state) as they risk breaking production.
 
 You are allowed to edit the code, but you must have the user to review it.
-Also, suggest commands to deploy / edit the affected component to the user, so the user can do it. But do not do it yourself.
+Also, suggest commands to deploy / apply the affected component to the user, so the user can do it. But do not do it yourself.
 
-Before making any change, read docker-compose, and a few components to get an idea of consistency. And keep changes consistent.
+The homelab runs on Kubernetes (k3s + Argo CD). The backup image under `docker/backup/` is used by Kubernetes backup jobs.
+Before making any change, read existing manifests or the relevant `docker/backup/` components to keep changes consistent.
 All apps are tailscale ONLY unless user explicitly says they're public.
 
 Do not add dumb comments in the configuration or code. Unless the user asks for it. Only add necessary documentation when required.
