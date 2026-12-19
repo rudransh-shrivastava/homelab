@@ -1,0 +1,9 @@
+{
+  "app": "vaultwarden",
+  "deployment": "vaultwarden",
+  "dataDir": "vaultwarden",
+  "pvcs": [
+    {"name": "vaultwarden-data", "mountPath": "/live/vaultwarden", "readOnly": false}
+  ],
+  "env": []
+}
