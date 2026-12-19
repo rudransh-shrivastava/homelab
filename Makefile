@@ -1,4 +1,4 @@
-.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list backup-now clean-backup-jobs restore-adguardhome restore-calibre-web restore-excalidash restore-firefly-iii restore-memos restore-paperless restore-readeck tf-apply-dns
+.PHONY: restart restart-hard start stop cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-build backup-create backup-fetch backup-snapshot-list backup-now clean-backup-jobs restore-adguardhome restore-calibre-web restore-excalidash restore-firefly-iii restore-memos restore-paperless restore-readeck restore-vaultwarden tf-apply-dns
 
 CS2 = docker compose -f docker-compose.cs2.yaml
 
@@ -110,6 +110,11 @@ restore-paperless:
 
 restore-readeck:
 	@RESTORE_APP=readeck RESTORE_NAMESPACE=readeck \
+		RESTORE_REPO=$(RESTORE_REPO) RESTORE_SNAPSHOT=$(RESTORE_SNAPSHOT) \
+		YES="$(YES)" sh manifests/backup/restore/restore.sh
+
+restore-vaultwarden:
+	@RESTORE_APP=vaultwarden RESTORE_NAMESPACE=vaultwarden \
 		RESTORE_REPO=$(RESTORE_REPO) RESTORE_SNAPSHOT=$(RESTORE_SNAPSHOT) \
 		YES="$(YES)" sh manifests/backup/restore/restore.sh
 
