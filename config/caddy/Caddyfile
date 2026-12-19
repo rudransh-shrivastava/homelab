@@ -36,8 +36,4 @@
 		}
 	}
 
-	@adguard host {$ADGUARD_PUBLIC_HOST}
-	handle @adguard {
-		reverse_proxy adguardhome:80
-	}
 }

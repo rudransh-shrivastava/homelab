@@ -1,6 +1,6 @@
 x-backup-environment: &backup-environment
   - TZ=Asia/Kolkata
-  - BACKUP_SERVICES=vaultwarden firefly-iii syncthing grafana visum adguardhome
+  - BACKUP_SERVICES=vaultwarden firefly-iii syncthing grafana visum
   - "BACKUP_TIME=30 4 * * *"
   - FIREFLY_DB_HOST=firefly-iii-db
   - FIREFLY_DB_PASSWORD=${FIREFLY_DB_PASSWORD}
@@ -13,31 +13,6 @@ x-backup-environment: &backup-environment
   - RCLONE_CONFIG=/rclone/rclone.conf
 
 services:
-  adguardhome:
-    container_name: adguardhome
-    cpus: 0.50
-    deploy:
-      resources:
-        limits:
-          cpus: 0.50
-          memory: 256M
-        reservations:
-          cpus: 0.05
-          memory: 96M
-    image: adguard/adguardhome:v1.0.0@sha256:f00a586f0d1caa74f149340bfb225014960310488ffa838406b89256900a96c2  # v1.0.0
-    mem_limit: 256M
-    mem_reservation: 96M
-    memswap_limit: 384M
-    networks:
-      - self-host-network
-    ports:
-      - "${TAILSCALE_IP}:53:53/udp"
-      - "${TAILSCALE_IP}:53:53/tcp"
-    restart: unless-stopped
-    volumes:
-      - ./data/adguardhome/conf:/opt/adguardhome/conf
-      - ./data/adguardhome/work:/opt/adguardhome/work
-
   caddy:
     build: ./config/caddy
     container_name: caddy
@@ -56,7 +31,6 @@ services:
     depends_on:
       - vaultwarden
     environment:
-      - ADGUARD_PUBLIC_HOST=${ADGUARD_PUBLIC_HOST}
       - BASE_DOMAIN=${BASE_DOMAIN}
       - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN}
       - VAULTWARDEN_PUBLIC_HOST=${VAULTWARDEN_PUBLIC_HOST}
@@ -531,7 +505,6 @@ services:
       - ./data/brain:/live/brain:ro
       - ./data/grafana:/live/grafana
       - ./data/visum:/live/visum
-      - ./data/adguardhome/conf:/live/adguardhome
 
   # manual only: docker compose run --rm backup-restore [service ...]
   backup-restore:
@@ -566,7 +539,6 @@ services:
       - ./data/brain:/live/brain
       - ./data/grafana:/live/grafana
       - ./data/visum:/live/visum
-      - ./data/adguardhome/conf:/live/adguardhome
 
 networks:
   self-host-network:
