@@ -22,8 +22,8 @@ resources:
     memory: 512Mi
 grafana.ini:
   server:
-    domain: grafana-2.rudr.net
-    root_url: https://grafana-2.rudr.net
+    domain: grafana.rudr.net
+    root_url: https://grafana.rudr.net
   analytics:
     check_for_updates: false
 datasources:
@@ -104,8 +104,8 @@ ingress:
   annotations:
     traefik.ingress.kubernetes.io/router.tls.certresolver: le
   hosts:
-    - grafana-2.rudr.net
+    - grafana.rudr.net
   tls:
-    - secretName: grafana-2-rudr-net-tls
+    - secretName: grafana-rudr-net-tls
       hosts:
-        - grafana-2.rudr.net
+        - grafana.rudr.net
