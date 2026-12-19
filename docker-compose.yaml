@@ -1,6 +1,6 @@
 x-backup-environment: &backup-environment
   - TZ=Asia/Kolkata
-  - BACKUP_SERVICES=vaultwarden firefly-iii calibre-web syncthing grafana visum adguardhome
+  - BACKUP_SERVICES=vaultwarden firefly-iii syncthing grafana visum adguardhome
   - "BACKUP_TIME=30 4 * * *"
   - FIREFLY_DB_HOST=firefly-iii-db
   - FIREFLY_DB_PASSWORD=${FIREFLY_DB_PASSWORD}
@@ -60,7 +60,6 @@ services:
       - BASE_DOMAIN=${BASE_DOMAIN}
       - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN}
       - VAULTWARDEN_PUBLIC_HOST=${VAULTWARDEN_PUBLIC_HOST}
-      - CALIBRE_PUBLIC_HOST=${CALIBRE_PUBLIC_HOST}
       - GRAFANA_PUBLIC_HOST=${GRAFANA_PUBLIC_HOST}
       - VISUM_PUBLIC_HOST=${VISUM_PUBLIC_HOST}
       - FIREFLY_PUBLIC_HOST=${FIREFLY_PUBLIC_HOST}
@@ -104,32 +103,6 @@ services:
     networks:
       - self-host-network
     restart: unless-stopped
-
-  calibre-web:
-    container_name: calibre-web
-    cpus: 0.50
-    deploy:
-      resources:
-        limits:
-          cpus: 0.50
-          memory: 512M
-        reservations:
-          cpus: 0.05
-          memory: 128M
-    mem_limit: 512M
-    mem_reservation: 128M
-    memswap_limit: 768M
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=Asia/Kolkata
-    image: lscr.io/linuxserver/calibre-web:0.6.27-ls409@sha256:8eabbc9ac4d7fcbc252434493078ba22e4e8c3aa461e11b102020b040c5fc3e6  # 0.6.27-ls409
-    networks:
-      - self-host-network
-    restart: unless-stopped
-    volumes:
-      - ./data/calibre-web/config:/config
-      - ./data/calibre-web/books:/books
 
   firefly-iii:
     container_name: firefly-iii
@@ -554,8 +527,6 @@ services:
       # sqlite sources are rw (WAL mode); everything else read-only
       - ./data/vaultwarden/vw-data:/live/vaultwarden
       - ./data/firefly-iii/upload:/live/firefly-upload:ro
-      - ./data/calibre-web/config:/live/calibre-config
-      - ./data/calibre-web/books:/live/calibre-books
       - ./data/syncthing/config:/live/syncthing-config:ro
       - ./data/brain:/live/brain:ro
       - ./data/grafana:/live/grafana
@@ -591,8 +562,6 @@ services:
       - ./data/vaultwarden/rclone:/rclone
       - ./data/vaultwarden/vw-data:/live/vaultwarden
       - ./data/firefly-iii/upload:/live/firefly-upload
-      - ./data/calibre-web/config:/live/calibre-config
-      - ./data/calibre-web/books:/live/calibre-books
       - ./data/syncthing/config:/live/syncthing-config
       - ./data/brain:/live/brain
       - ./data/grafana:/live/grafana
