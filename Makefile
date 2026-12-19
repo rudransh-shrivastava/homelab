@@ -1,31 +1,6 @@
-.PHONY: cs2-build cs2-start cs2-stop cs2-restart cs2-status cs2-logs cs2-console cs2-down backup-now clean-backup-jobs restore-adguardhome restore-calibre-web restore-excalidash restore-firefly-iii restore-memos restore-paperless restore-readeck restore-vaultwarden tf-apply-dns
+.PHONY: backup-now clean-backup-jobs restore-adguardhome restore-calibre-web restore-excalidash restore-firefly-iii restore-memos restore-paperless restore-readeck restore-vaultwarden tf-apply-dns
 
-CS2 = docker compose -f docker-compose.cs2.yaml
-
-cs2-build:
-	$(CS2) build cs2-server
-
-cs2-start:
-	@test -f config/cs2/.env || (echo "Missing config/cs2/.env"; echo "Run: cp config/cs2/.env.example config/cs2/.env"; exit 1)
-	$(CS2) up -d cs2-server
-
-cs2-stop:
-	$(CS2) stop cs2-server
-
-cs2-restart:
-	$(CS2) restart cs2-server
-
-cs2-status:
-	$(CS2) ps -a
-
-cs2-logs:
-	$(CS2) logs -f cs2-server
-
-cs2-console:
-	docker attach cs2-server
-
-cs2-down:
-	$(CS2) down
+include docker/cs2/Makefile
 
 backup-now:
 	@job=$$(kubectl -n backup create job --from=cronjob/homelab-backup "homelab-backup-manual-$$(date +%s)" -o name) || exit $$?; \

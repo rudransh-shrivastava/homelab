@@ -1,5 +1,5 @@
 /.env
 /rclone.conf
 /data/
-/config/cs2/.env
+/docker/cs2/.env
 /manifests/**/charts/
