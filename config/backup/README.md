@@ -70,7 +70,7 @@ docker compose up -d firefly-iii-db
 docker compose run --rm backup-restore
 
 # 8. start what you want to verify (skip caddy/cs2: no tailscale/ports here)
-docker compose up -d vaultwarden firefly-iii calibre-web grafana visum
+docker compose up -d vaultwarden firefly-iii grafana visum
 ```
 
 ## Restore over a live host
