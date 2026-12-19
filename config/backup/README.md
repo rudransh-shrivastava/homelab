@@ -7,21 +7,10 @@ Grafana is backed up as `grafana.db` only. Installed plugins are deliberately no
 copied: they are large and can be reinstalled after a restore. Visum is backed up
 as `visum.db`. Visum's `.env` holds `VISUM_ENCRYPTION_KEY`, which is required to
 decrypt stored connection credentials; it is captured in `meta/env` like the
-other secrets. ExcaliDash keeps its SQLite database, drawings, version history,
-uploaded images, and generated signing secrets under `/app/prisma`; the whole
-directory is backed up. AdGuard Home is backed up as
+other secrets. AdGuard Home is backed up as
 its `conf/` directory only: `AdGuardHome.yaml` holds the admin login, upstreams,
 filter and client settings and rewrites, while `work/` is a query log, statistics
 and downloaded lists that rebuild themselves.
-
-## ExcaliDash data directory
-
-ExcaliDash uses a host bind mount at `data/excalidash/backend`. The backend runs
-as UID/GID `1001`, so create the directory with that owner before the first start:
-
-```sh
-sudo install -d -m 0750 -o 1001 -g 1001 data/excalidash/backend
-```
 
 ## Grafana plugins
 
@@ -81,7 +70,7 @@ docker compose up -d firefly-iii-db
 docker compose run --rm backup-restore
 
 # 8. start what you want to verify (skip caddy/cs2: no tailscale/ports here)
-docker compose up -d vaultwarden firefly-iii calibre-web grafana visum excalidash
+docker compose up -d vaultwarden firefly-iii calibre-web grafana visum
 ```
 
 ## Restore over a live host
@@ -114,9 +103,6 @@ docker compose run --rm --entrypoint /bin/sh backup-restore -c \
 
 docker compose run --rm --entrypoint /bin/sh backup-restore -c \
   "sqlite3 /live/visum/visum.db 'select count(*) from dashboards'"
-
-docker compose run --rm --entrypoint /bin/sh backup-restore -c \
-  "sqlite3 /live/excalidash/dev.db 'select count(*) from Drawing'"
 ```
 
 Non-zero counts mean the round trip worked. Teardown: `docker compose down`;
