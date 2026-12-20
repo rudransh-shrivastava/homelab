@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["argocd", "kustomize", "github-actions", "custom.regex"],
+  "minimumReleaseAge": "21 days",
+  "argocd": {
+    "managerFilePatterns": ["/^applications\\/[^/]+\\.ya?ml$/"]
+  },
+  "packageRules": [
+    {
+      "matchManagers": ["argocd"],
+      "matchDatasources": ["git-tags"],
+      "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^manifests\\/grafana\\/base\\/values\\.yaml$/"],
+      "matchStrings": [
+        "VictoriaMetrics/VictoriaMetrics/v(?<currentValue>[0-9][^/]*)/dashboards/"
+      ],
+      "versioningTemplate": "semver",
+      "depNameTemplate": "VictoriaMetrics/VictoriaMetrics",
+      "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^manifests\\/grafana\\/base\\/values\\.yaml$/"],
+      "matchStrings": [
+        "prometheus-community/postgres_exporter/v(?<currentValue>[0-9][^/]*)/postgres_mixin/"
+      ],
+      "versioningTemplate": "semver",
+      "depNameTemplate": "prometheus-community/postgres_exporter",
+      "datasourceTemplate": "github-tags"
+    }
+  ]
+}
