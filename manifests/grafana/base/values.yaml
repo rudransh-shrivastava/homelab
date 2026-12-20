@@ -25,7 +25,11 @@ grafana.ini:
     domain: grafana.rudr.net
     root_url: https://grafana.rudr.net
   analytics:
+    reporting_enabled: false
     check_for_updates: false
+    check_for_plugin_updates: false
+  news:
+    news_feed_enabled: false
 datasources:
   datasources.yaml:
     apiVersion: 1
