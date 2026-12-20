@@ -1,20 +1,21 @@
 repos:
   - repo: https://github.com/hukkin/mdformat
-    rev: 82912cdaea4fb830f751504486a7879c70526547  # 1.0.0
+    rev: 82912cdaea4fb830f751504486a7879c70526547  # frozen: 1.0.0
     hooks:
       - id: mdformat
+        language: python
         additional_dependencies:
-          - mdformat-gfm
-          - mdformat-frontmatter
+          - mdformat-gfm==1.0.0
+          - mdformat-frontmatter==2.2.0
 
   - repo: https://github.com/google/yamlfmt
-    rev: 21ca5323a9c87ee37a434e0ca908efc0a89daa07  # v0.21.0
+    rev: 21ca5323a9c87ee37a434e0ca908efc0a89daa07  # frozen: v0.21.0
     hooks:
       - id: yamlfmt
         files: ^manifests/
 
   - repo: https://github.com/adrienverge/yamllint
-    rev: cba56bcde1fdd01c1deb3f945e69764c291a6530  # v1.38.0
+    rev: cba56bcde1fdd01c1deb3f945e69764c291a6530  # frozen: v1.38.0
     hooks:
       - id: yamllint
         files: ^manifests/
@@ -23,9 +24,10 @@ repos:
           - relaxed
 
   - repo: https://github.com/neteye-platform/kubeconform-precommit
-    rev: 4c42d96db6f5a09d64faaa18513781ea690725e9  # v0.2.0
+    rev: 4c42d96db6f5a09d64faaa18513781ea690725e9  # frozen: v0.2.0
     hooks:
       - id: kubeconform-kustomize
+        language: golang
         files: ^manifests/
         additional_dependencies:
           - github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0
@@ -42,6 +44,7 @@ repos:
           - -kubernetes-version
           - "1.37.3"
       - id: kubeconform
+        language: golang
         files: ^manifests/apps/
         exclude: kustomization\.ya?ml$
         additional_dependencies:
