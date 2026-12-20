@@ -1,0 +1,35 @@
+version: 2
+updates:
+  - package-ecosystem: docker
+    directories:
+      - /docker/backup
+      - /manifests/adguardhome/base
+      - /manifests/bentopdf/base
+      - /manifests/calibre-web/base
+      - /manifests/excalidash/base
+      - /manifests/firefly-iii/base
+      - /manifests/memos/base
+      - /manifests/monitoring/base
+      - /manifests/paperless/base
+      - /manifests/readeck/base
+      - /manifests/vaultwarden/base
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 21
+    groups:
+      docker:
+        patterns:
+          - "*"
+        group-by: dependency-name
+
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 21
+    groups:
+      pre-commit:
+        patterns:
+          - "*"
