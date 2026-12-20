@@ -12,7 +12,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: bentopdf
-          image: ghcr.io/alam00000/bentopdf-simple@sha256:3bbab98791694b77bc70ab03bf1b2ea89e568a75ef172c27d95cbdbdf810038f # 1.31.8-alpine-slim
+          image: ghcr.io/alam00000/bentopdf-simple:v2.8.11@sha256:4a501ea221007bc938f231d12b63261a2a9cdd8d6747b236fd709ef30e5fe7bc
           ports:
             - name: http
               containerPort: 8080
