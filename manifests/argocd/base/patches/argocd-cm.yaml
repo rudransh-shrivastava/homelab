@@ -3,6 +3,7 @@ kind: ConfigMap
 metadata:
   name: argocd-cm
 data:
+  admin.enabled: "false"
   kustomize.buildOptions: --enable-helm
   oidc.config: |
     name: Pocket ID
