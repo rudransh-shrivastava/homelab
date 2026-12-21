@@ -4,11 +4,11 @@ kind: Kustomization
 namespace: vaultwarden
 
 resources:
-  - vaultwarden-deployment.yaml
-  - vaultwarden-ingress.yaml
-  - vaultwarden-networkpolicy.yaml
-  - vaultwarden-pvc.yaml
-  - vaultwarden-service.yaml
+  - deployment.yaml
+  - ingress.yaml
+  - networkpolicies.yaml
+  - pvc.yaml
+  - service.yaml
 
 configMapGenerator:
   - name: vaultwarden-backup
