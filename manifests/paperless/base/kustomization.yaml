@@ -4,10 +4,10 @@ kind: Kustomization
 namespace: paperless
 
 resources:
-  - paperless-deployment.yaml
-  - paperless-ingress.yaml
-  - paperless-pvcs.yaml
-  - paperless-service.yaml
+  - deployment.yaml
+  - ingress.yaml
+  - pvcs.yaml
+  - service.yaml
   - metrics-exporters.yaml
   - postgres-service.yaml
   - postgres-statefulset.yaml
