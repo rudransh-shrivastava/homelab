@@ -4,4 +4,7 @@ kind: ConfigMap
 metadata:
   name: argocd-rbac-cm
 data:
-  policy.default: role:admin
+  policy.default: role:readonly
+  policy.csv: |
+    g, rudransh.shr@gmail.com, role:admin
+  scopes: '[email]'
