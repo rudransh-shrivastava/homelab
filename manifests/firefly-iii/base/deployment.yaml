@@ -65,6 +65,10 @@ spec:
               value: notice
             - name: APP_URL
               value: https://money.rudr.net
+            - name: AUTHENTICATION_GUARD
+              value: remote_user_guard
+            - name: AUTHENTICATION_GUARD_HEADER
+              value: HTTP_X_FORWARDED_EMAIL
             - name: AUDIT_LOG_LEVEL
               value: emergency
             - name: DB_CONNECTION

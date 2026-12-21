@@ -10,6 +10,7 @@ resources:
   - service.yaml
   - mariadb-service.yaml
   - mariadb-statefulset.yaml
+  - oauth2-proxy.yaml
   - pvcs.yaml
 
 configMapGenerator:
