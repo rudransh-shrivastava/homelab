@@ -4,13 +4,13 @@ kind: Kustomization
 namespace: firefly-iii
 
 resources:
-  - firefly-iii-cronjob.yaml
-  - firefly-iii-deployment.yaml
-  - firefly-iii-ingress.yaml
-  - firefly-iii-service.yaml
+  - cronjob.yaml
+  - deployment.yaml
+  - ingress.yaml
+  - service.yaml
   - mariadb-service.yaml
   - mariadb-statefulset.yaml
-  - firefly-iii-pvcs.yaml
+  - pvcs.yaml
 
 configMapGenerator:
   - name: firefly-iii-backup
