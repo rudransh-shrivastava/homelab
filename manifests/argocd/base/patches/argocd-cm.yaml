@@ -4,4 +4,10 @@ metadata:
   name: argocd-cm
 data:
   kustomize.buildOptions: --enable-helm
+  oidc.config: |
+    name: Pocket ID
+    issuer: https://id.rudr.net
+    clientID: $argocd-oidc:oidc.pocketid.clientID
+    clientSecret: $argocd-oidc:oidc.pocketid.clientSecret
+    requestedScopes: ["openid", "profile", "email"]
   url: https://argo.rudr.net
