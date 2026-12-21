@@ -1,7 +1,5 @@
-admin:
-  existingSecret: grafana-admin
-  userKey: admin-user
-  passwordKey: admin-password
+env:
+  GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
 envValueFrom:
   GF_AUTH_GENERIC_OAUTH_CLIENT_ID:
     secretKeyRef:
@@ -33,6 +31,11 @@ grafana.ini:
   server:
     domain: grafana.rudr.net
     root_url: https://grafana.rudr.net
+  auth:
+    disable_login: true
+    disable_login_form: true
+  auth.basic:
+    enabled: false
   "auth.generic_oauth":
     enabled: true
     name: Pocket ID
