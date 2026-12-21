@@ -4,11 +4,11 @@ kind: Kustomization
 namespace: excalidash
 
 resources:
-  - excalidash-backend-deployment.yaml
-  - excalidash-frontend-deployment.yaml
-  - excalidash-ingress.yaml
-  - excalidash-pvc.yaml
-  - excalidash-services.yaml
+  - backend-deployment.yaml
+  - frontend-deployment.yaml
+  - ingress.yaml
+  - pvc.yaml
+  - services.yaml
 
 configMapGenerator:
   - name: excalidash-backup
