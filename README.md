@@ -39,12 +39,6 @@ kubectl create namespace argocd
 kubectl apply -k manifests/argocd/base --server-side
 ```
 
-Until we setup SSO, use this password to login:
-
-```bash
-kubectl get -n argocd secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d 
-```
-
 Now, make a PAT with readonly scope in GitHub and apply it:
 Vaultwarden might already have it saved, run:
 
