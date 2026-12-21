@@ -2,6 +2,15 @@ admin:
   existingSecret: grafana-admin
   userKey: admin-user
   passwordKey: admin-password
+envValueFrom:
+  GF_AUTH_GENERIC_OAUTH_CLIENT_ID:
+    secretKeyRef:
+      name: grafana-oidc
+      key: client-id
+  GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:
+    secretKeyRef:
+      name: grafana-oidc
+      key: client-secret
 initChownData:
   securityContext:
     capabilities:
@@ -24,6 +33,17 @@ grafana.ini:
   server:
     domain: grafana.rudr.net
     root_url: https://grafana.rudr.net
+  "auth.generic_oauth":
+    enabled: true
+    name: Pocket ID
+    allow_sign_up: false
+    auto_login: false
+    scopes: openid email profile
+    auth_url: https://id.rudr.net/authorize
+    token_url: https://id.rudr.net/api/oidc/token
+    api_url: https://id.rudr.net/api/oidc/userinfo
+    email_attribute_name: email:primary
+    skip_org_role_sync: true
   analytics:
     reporting_enabled: false
     check_for_updates: false
