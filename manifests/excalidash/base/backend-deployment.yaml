@@ -37,7 +37,7 @@ spec:
                   name: excalidash-secrets
                   key: api-key-hash-pepper
             - name: AUTH_MODE
-              value: hybrid
+              value: oidc_enforced
             - name: CSRF_SECRET
               valueFrom:
                 secretKeyRef:
