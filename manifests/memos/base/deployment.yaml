@@ -30,6 +30,16 @@ spec:
           env:
             - name: MEMOS_INSTANCE_URL
               value: https://keep.rudr.net
+            - name: OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: memos-secrets
+                  key: oidc-client-id
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: memos-secrets
+                  key: oidc-client-secret
             - name: TZ
               value: Asia/Kolkata
           resources:

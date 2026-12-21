@@ -1,4 +1,26 @@
 {
+  "identityProviders": [
+    {
+      "name": "identity-providers/pocket-id",
+      "type": "OAUTH2",
+      "title": "Pocket ID",
+      "config": {
+        "oauth2Config": {
+          "clientId": "${env:OIDC_CLIENT_ID}",
+          "clientSecret": "${env:OIDC_CLIENT_SECRET}",
+          "authUrl": "https://id.rudr.net/authorize",
+          "tokenUrl": "https://id.rudr.net/api/oidc/token",
+          "userInfoUrl": "https://id.rudr.net/api/oidc/userinfo",
+          "scopes": ["openid", "profile", "email"],
+          "fieldMapping": {
+            "identifier": "preferred_username",
+            "displayName": "name",
+            "email": "email"
+          }
+        }
+      }
+    }
+  ],
   "instanceSettings": [
     {
       "name": "instance/settings/ACCESS",
