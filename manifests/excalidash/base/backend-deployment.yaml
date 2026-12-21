@@ -72,6 +72,8 @@ spec:
               value: Pocket ID
             - name: OIDC_REDIRECT_URI
               value: https://draw.rudr.net/api/auth/oidc/callback
+            - name: OIDC_REQUIRE_EMAIL_VERIFIED
+              value: "false"
             - name: OIDC_SCOPES
               value: openid profile email
             - name: PORT
