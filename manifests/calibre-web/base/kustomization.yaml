@@ -6,7 +6,7 @@ namespace: calibre-web
 resources:
   - deployment.yaml
   - ingress.yaml
-  - oauth2-proxy.yaml
+  - middleware.yaml
   - pvcs.yaml
   - service.yaml
 

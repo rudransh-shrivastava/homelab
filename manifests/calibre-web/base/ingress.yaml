@@ -4,6 +4,7 @@ metadata:
   name: calibre-web
   namespace: calibre-web
   annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: calibre-web-oauth2-proxy-auth@kubernetescrd
     traefik.ingress.kubernetes.io/router.tls.certresolver: le
 spec:
   ingressClassName: traefik
@@ -19,6 +20,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: oauth2-proxy
+                name: calibre-web
                 port:
                   name: http
