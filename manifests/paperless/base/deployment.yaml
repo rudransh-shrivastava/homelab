@@ -74,6 +74,8 @@ spec:
                   key: db-password
             - name: PAPERLESS_DBUSER
               value: paperless
+            - name: PAPERLESS_DISABLE_REGULAR_LOGIN
+              value: "true"
             - name: PAPERLESS_FILENAME_FORMAT
               value: "{{ correspondent }}/{{ document_type }}/{{ created_year }}/{{ created }} - {{ title }}"
             - name: PAPERLESS_OCR_LANGUAGE
@@ -92,6 +94,8 @@ spec:
                   key: oidc-client-secret
             - name: PAPERLESS_PROXY_SSL_HEADER
               value: '["HTTP_X_FORWARDED_PROTO", "https"]'
+            - name: PAPERLESS_REDIRECT_LOGIN_TO_SSO
+              value: "true"
             - name: PAPERLESS_REDIS
               value: redis://paperless-broker:6379
             - name: PAPERLESS_SOCIALACCOUNT_PROVIDERS
