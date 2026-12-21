@@ -86,6 +86,12 @@ vaultwarden-cli interpolate -f manifests/traefik-config/secrets/base/secrets.yam
   | kubectl apply --server-side -f -
 ```
 
+### Pocket ID
+
+```bash
+vw interpolate -f manifests/pocket-id/secrets/base/secrets.yaml | kubectl apply --server-side -f -
+```
+
 ### Grafana
 
 ```bash
