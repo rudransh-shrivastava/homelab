@@ -37,7 +37,7 @@ spec:
                   name: excalidash-secrets
                   key: api-key-hash-pepper
             - name: AUTH_MODE
-              value: local
+              value: hybrid
             - name: CSRF_SECRET
               valueFrom:
                 secretKeyRef:
@@ -56,6 +56,24 @@ spec:
                   key: jwt-secret
             - name: NODE_ENV
               value: production
+            - name: OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: excalidash-secrets
+                  key: oidc-client-id
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: excalidash-secrets
+                  key: oidc-client-secret
+            - name: OIDC_ISSUER_URL
+              value: https://id.rudr.net
+            - name: OIDC_PROVIDER_NAME
+              value: Pocket ID
+            - name: OIDC_REDIRECT_URI
+              value: https://draw.rudr.net/api/auth/oidc/callback
+            - name: OIDC_SCOPES
+              value: openid profile email
             - name: PORT
               value: "8000"
             - name: TRUST_PROXY
