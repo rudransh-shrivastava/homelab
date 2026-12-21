@@ -1,4 +1,4 @@
-.PHONY: backup-now clean-backup-jobs restore-adguardhome restore-calibre-web restore-excalidash restore-firefly-iii restore-memos restore-paperless restore-readeck restore-vaultwarden
+.PHONY: backup-now clean-backup-jobs restore-adguardhome restore-calibre-web restore-excalidash restore-firefly-iii restore-memos restore-paperless restore-pocket-id restore-readeck restore-vaultwarden
 
 backup-now:
 	@job=$$(kubectl -n backup create job --from=cronjob/homelab-backup "homelab-backup-manual-$$(date +%s)" -o name) || exit $$?; \
@@ -50,6 +50,11 @@ restore-memos:
 
 restore-paperless:
 	@RESTORE_APP=paperless RESTORE_NAMESPACE=paperless \
+		RESTORE_REPO=$(RESTORE_REPO) RESTORE_SNAPSHOT=$(RESTORE_SNAPSHOT) \
+		YES="$(YES)" sh manifests/backup/restore/restore.sh
+
+restore-pocket-id:
+	@RESTORE_APP=pocket-id RESTORE_NAMESPACE=pocket-id \
 		RESTORE_REPO=$(RESTORE_REPO) RESTORE_SNAPSHOT=$(RESTORE_SNAPSHOT) \
 		YES="$(YES)" sh manifests/backup/restore/restore.sh
 
