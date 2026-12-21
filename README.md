@@ -116,6 +116,12 @@ vw interpolate -f manifests/excalidash/secrets/base/secrets.yaml | kubectl apply
 vw interpolate -f manifests/firefly-iii/secrets/base/secrets.yaml | kubectl apply --server-side -f -
 ```
 
+### Readeck
+
+```bash
+vw interpolate -f manifests/readeck/secrets/base/secrets.yaml | kubectl apply --server-side -f -
+```
+
 ### Alerting
 
 ```bash
