@@ -6,6 +6,8 @@ namespace: pocket-id
 resources:
   - deployment.yaml
   - ingress.yaml
+  - oauth2-proxy-ingress.yaml
+  - oauth2-proxy.yaml
   - pvc.yaml
   - service.yaml
 
