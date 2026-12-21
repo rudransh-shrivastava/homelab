@@ -4,10 +4,10 @@ kind: Kustomization
 namespace: readeck
 
 resources:
-  - readeck-deployment.yaml
-  - readeck-ingress.yaml
-  - readeck-pvc.yaml
-  - readeck-service.yaml
+  - deployment.yaml
+  - ingress.yaml
+  - pvc.yaml
+  - service.yaml
 
 configMapGenerator:
   - name: readeck-backup
