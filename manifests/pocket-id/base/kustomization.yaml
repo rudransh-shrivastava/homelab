@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: pocket-id
+
+resources:
+  - pocket-id-deployment.yaml
+  - pocket-id-ingress.yaml
+  - pocket-id-pvc.yaml
+  - pocket-id-service.yaml
+
+configMapGenerator:
+  - name: pocket-id-backup
+    files:
+      - backup-config/spec.json
+      - backup-config/backup.sh
+      - backup-config/restore.sh
+    options:
+      disableNameSuffixHash: true
+      labels:
+        homelab/backup: "true"

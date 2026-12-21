@@ -1,0 +1,9 @@
+{
+  "app": "pocket-id",
+  "deployment": "pocket-id",
+  "dataDir": "pocket-id",
+  "pvcs": [
+    {"name": "pocket-id-data", "mountPath": "/live/pocket-id", "readOnly": false}
+  ],
+  "env": []
+}
