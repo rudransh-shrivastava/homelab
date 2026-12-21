@@ -4,10 +4,10 @@ kind: Kustomization
 namespace: calibre-web
 
 resources:
-  - calibre-web-deployment.yaml
-  - calibre-web-ingress.yaml
-  - calibre-web-pvcs.yaml
-  - calibre-web-service.yaml
+  - deployment.yaml
+  - ingress.yaml
+  - pvcs.yaml
+  - service.yaml
 
 configMapGenerator:
   - name: calibre-web-backup
