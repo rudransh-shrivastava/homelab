@@ -7,11 +7,11 @@ resources:
   - cronjob.yaml
   - deployment.yaml
   - ingress.yaml
-  - service.yaml
   - mariadb-service.yaml
   - mariadb-statefulset.yaml
-  - oauth2-proxy.yaml
+  - middleware.yaml
   - pvcs.yaml
+  - service.yaml
 
 configMapGenerator:
   - name: firefly-iii-backup
