@@ -116,18 +116,6 @@ vw interpolate -f manifests/excalidash/secrets/base/secrets.yaml | kubectl apply
 vw interpolate -f manifests/firefly-iii/secrets/base/secrets.yaml | kubectl apply --server-side -f -
 ```
 
-### AdGuard Home
-
-```bash
-vw interpolate -f manifests/adguardhome/secrets/base/secrets.yaml | kubectl apply --server-side -f -
-```
-
-### Calibre-Web
-
-```bash
-vw interpolate -f manifests/calibre-web/secrets/base/secrets.yaml | kubectl apply --server-side -f -
-```
-
 ### Readeck
 
 ```bash
