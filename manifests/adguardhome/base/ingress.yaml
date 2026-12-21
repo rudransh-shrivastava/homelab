@@ -4,6 +4,7 @@ metadata:
   name: adguardhome
   namespace: adguardhome
   annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: adguardhome-oauth2-proxy-auth@kubernetescrd
     traefik.ingress.kubernetes.io/router.tls.certresolver: le
 spec:
   ingressClassName: traefik
@@ -19,6 +20,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: oauth2-proxy
+                name: adguardhome
                 port:
                   name: http
