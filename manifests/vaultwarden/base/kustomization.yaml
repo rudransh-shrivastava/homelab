@@ -6,6 +6,7 @@ namespace: vaultwarden
 resources:
   - vaultwarden-deployment.yaml
   - vaultwarden-ingress.yaml
+  - vaultwarden-networkpolicy.yaml
   - vaultwarden-pvc.yaml
   - vaultwarden-service.yaml
 

@@ -27,14 +27,24 @@ spec:
             - name: http
               containerPort: 80
           env:
+            - name: DISABLE_ICON_DOWNLOAD
+              value: "true"
             - name: DOMAIN
               value: https://vault.rudr.net
+            - name: HTTP_REQUEST_BLOCK_NON_GLOBAL_IPS
+              value: "true"
+            - name: INVITATIONS_ALLOWED
+              value: "false"
+            - name: PASSWORD_HINTS_ALLOWED
+              value: "false"
             - name: SIGNUPS_ALLOWED
               value: "false"
-            - name: WEBSOCKET_ENABLED
-              value: "true"
             - name: TZ
               value: Asia/Kolkata
+            - name: UMASK
+              value: "0077"
+            - name: WEBSOCKET_ENABLED
+              value: "true"
           resources:
             requests:
               cpu: 100m
