@@ -31,6 +31,22 @@ spec:
               value: read.rudr.net
             - name: READECK_SERVER_BASE_URL
               value: https://read.rudr.net
+            - name: READECK_AUTH_OIDC_PROVIDERS_1_NAME
+              value: PocketID
+            - name: READECK_AUTH_OIDC_PROVIDERS_1_URL
+              value: https://id.rudr.net
+            - name: READECK_AUTH_OIDC_PROVIDERS_1_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: readeck-secrets
+                  key: oidc-client-id
+            - name: READECK_AUTH_OIDC_PROVIDERS_1_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: readeck-secrets
+                  key: oidc-client-secret
+            - name: READECK_AUTH_OIDC_PROVIDERS_1_PROVISIONING
+              value: "true"
             - name: TZ
               value: Asia/Kolkata
           resources:
