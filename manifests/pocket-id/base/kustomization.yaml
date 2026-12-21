@@ -4,10 +4,10 @@ kind: Kustomization
 namespace: pocket-id
 
 resources:
-  - pocket-id-deployment.yaml
-  - pocket-id-ingress.yaml
-  - pocket-id-pvc.yaml
-  - pocket-id-service.yaml
+  - deployment.yaml
+  - ingress.yaml
+  - pvc.yaml
+  - service.yaml
 
 configMapGenerator:
   - name: pocket-id-backup
