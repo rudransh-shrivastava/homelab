@@ -6,6 +6,7 @@ namespace: adguardhome
 resources:
   - deployment.yaml
   - ingress.yaml
+  - oauth2-proxy.yaml
   - pvcs.yaml
   - service.yaml
 
