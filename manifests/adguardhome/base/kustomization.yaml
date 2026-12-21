@@ -4,10 +4,10 @@ kind: Kustomization
 namespace: adguardhome
 
 resources:
-  - adguardhome-deployment.yaml
-  - adguardhome-ingress.yaml
-  - adguardhome-pvcs.yaml
-  - adguardhome-service.yaml
+  - deployment.yaml
+  - ingress.yaml
+  - pvcs.yaml
+  - service.yaml
 
 configMapGenerator:
   - name: adguardhome-backup
