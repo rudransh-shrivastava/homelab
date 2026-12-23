@@ -4,8 +4,6 @@ metadata:
   name: main
 spec:
   ingestOnlyMode: false
-  license:
-    acceptEULA: true
   resources:
     requests:
       memory: 256Mi
