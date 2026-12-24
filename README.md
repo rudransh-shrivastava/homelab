@@ -122,6 +122,12 @@ vw interpolate -f manifests/firefly-iii/secrets/base/secrets.yaml | kubectl appl
 vw interpolate -f manifests/readeck/secrets/base/secrets.yaml | kubectl apply --server-side -f -
 ```
 
+### Visum
+
+```bash
+vw interpolate -f manifests/visum/secrets/base/secrets.yaml | kubectl apply --server-side -f -
+```
+
 ### Alerting
 
 ```bash
