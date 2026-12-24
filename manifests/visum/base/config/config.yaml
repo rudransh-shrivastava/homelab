@@ -23,6 +23,15 @@ auth:
         require_lowercase: false
         require_digit: false
         require_special: false
+    custom:
+      pocket-id:
+        enabled: true
+        display_name: "Pocket ID"
+        client_id: '${VISUM_AUTH_PROVIDERS_POCKETID_CLIENT_ID}'
+        client_secret: '${VISUM_AUTH_PROVIDERS_POCKETID_CLIENT_SECRET}'
+        issuer_url: https://id.rudr.net
+        allow_signup: true
+        default_role: admin
 
 bootstrap:
   superuser:

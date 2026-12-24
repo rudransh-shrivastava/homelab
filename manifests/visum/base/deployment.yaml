@@ -68,6 +68,16 @@ spec:
                 secretKeyRef:
                   name: visum-secrets
                   key: superuser-password
+            - name: VISUM_AUTH_PROVIDERS_POCKETID_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: visum-secrets
+                  key: oidc-client-id
+            - name: VISUM_AUTH_PROVIDERS_POCKETID_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: visum-secrets
+                  key: oidc-client-secret
             - name: TZ
               value: Asia/Kolkata
           resources:
