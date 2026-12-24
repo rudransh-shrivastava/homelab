@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: visum
-          image: ghcr.io/victoriametrics/visum:0.0.1-beta.2@sha256:03541de6f90b13629fd855fac57609611798a9c41ade5b5d0c1ec39fe522e605
+          image: ghcr.io/victoriametrics/visum-public:v0.0.1-beta.2@sha256:03541de6f90b13629fd855fac57609611798a9c41ade5b5d0c1ec39fe522e605
           imagePullPolicy: Always
           args:
             - "--config=/config/config.yaml"
