@@ -8,7 +8,7 @@ spec:
       interval: 30s
       rules:
         - alert: NodeFilesystemHigh
-          expr: 100 * (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"}) > 85
+          expr: 100 * (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"}) > 90
           for: 15m
           labels:
             severity: warning
@@ -24,7 +24,7 @@ spec:
           annotations:
             summary: 'Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is {{ printf "%.1f" $value }}% full'
         - alert: NodeFilesystemInodesHigh
-          expr: 100 * (1 - node_filesystem_files_free{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"} / node_filesystem_files{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"}) > 85
+          expr: 100 * (1 - node_filesystem_files_free{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"} / node_filesystem_files{fstype!~"tmpfs|overlay|squashfs|vfat|devtmpfs|ramfs"}) > 90
           for: 15m
           labels:
             severity: warning
