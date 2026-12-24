@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: visum
+
+resources:
+  - deployment.yaml
+  - ingress.yaml
+  - pvc.yaml
+  - service.yaml
+
+configMapGenerator:
+  - name: visum-config
+    files:
+      - config/config.yaml
+    options:
+      disableNameSuffixHash: true
+  - name: visum-backup
+    files:
+      - backup-config/spec.json
+      - backup-config/backup.sh
+      - backup-config/restore.sh
+    options:
+      disableNameSuffixHash: true
+      labels:
+        homelab/backup: "true"

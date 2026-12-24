@@ -1,0 +1,39 @@
+server:
+  host: ${VISUM_HOST:-0.0.0.0}
+  port: ${VISUM_PORT:-8426}
+  base_url: '${VISUM_BASE_URL:-https://visum.rudr.net}'
+  rate_limit:
+    enabled: ${VISUM_RATE_LIMIT_ENABLED:-true}
+
+database:
+  driver: ${VISUM_DB_DRIVER:-sqlite}
+  dsn: '${VISUM_DB_DSN:-file:/data/visum.db?_pragma=busy_timeout=5000}'
+
+auth:
+  jwt_secret: ${VISUM_AUTH_JWT_SECRET}
+  secure_cookies: ${VISUM_AUTH_COOKIE_SECURE:-true}
+  disable_anonymous: ${VISUM_AUTH_DISABLE_ANONYMOUS:-true}
+  providers:
+    local:
+      enabled: true
+      pepper: ${VISUM_AUTH_PROVIDERS_LOCAL_PEPPER}
+      password_policy:
+        min_length: ${VISUM_AUTH_PROVIDERS_LOCAL_PASSWORD_POLICY_MIN_LENGTH:-6}
+        require_uppercase: false
+        require_lowercase: false
+        require_digit: false
+        require_special: false
+
+bootstrap:
+  superuser:
+    email: '${VISUM_SUPERUSER_EMAIL}'
+    password: '${VISUM_SUPERUSER_PASSWORD}'
+
+encryption:
+  key: ${VISUM_ENCRYPTION_KEY}
+
+audit:
+  output: database
+
+logging:
+  format: json

@@ -1,0 +1,108 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: visum
+  namespace: visum
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  revisionHistoryLimit: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: visum
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: visum
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: visum
+          image: ghcr.io/victoriametrics/visum:0.0.1-beta.2@sha256:03541de6f90b13629fd855fac57609611798a9c41ade5b5d0c1ec39fe522e605
+          imagePullPolicy: Always
+          args:
+            - "--config=/config/config.yaml"
+          ports:
+            - name: http
+              containerPort: 8426
+              protocol: TCP
+          env:
+            - name: VISUM_BASE_URL
+              value: https://visum.rudr.net
+            - name: VISUM_AUTH_COOKIE_SECURE
+              value: "true"
+            - name: VISUM_AUTH_DISABLE_ANONYMOUS
+              value: "true"
+            - name: VISUM_AUTH_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: visum-secrets
+                  key: jwt-secret
+            - name: VISUM_AUTH_PROVIDERS_LOCAL_PEPPER
+              valueFrom:
+                secretKeyRef:
+                  name: visum-secrets
+                  key: local-pepper
+            - name: VISUM_AUTH_PROVIDERS_LOCAL_PASSWORD_POLICY_MIN_LENGTH
+              value: "6"
+            - name: VISUM_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: visum-secrets
+                  key: encryption-key
+            - name: VISUM_SUPERUSER_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: visum-secrets
+                  key: superuser-email
+            - name: VISUM_SUPERUSER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: visum-secrets
+                  key: superuser-password
+            - name: TZ
+              value: Asia/Kolkata
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+          startupProbe:
+            httpGet:
+              path: /startup
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: config-volume
+              mountPath: /config
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: visum-data
+        - name: config-volume
+          configMap:
+            name: visum-config

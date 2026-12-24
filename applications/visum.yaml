@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: visum
+  namespace: argocd
+spec:
+  destination:
+    name: in-cluster
+    namespace: visum
+  project: default
+  source:
+    path: manifests/visum/base
+    repoURL: https://github.com/rudransh-shrivastava/homelab
+    targetRevision: main
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

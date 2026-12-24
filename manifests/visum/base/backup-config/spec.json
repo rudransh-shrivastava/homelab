@@ -1,0 +1,9 @@
+{
+  "app": "visum",
+  "deployment": "visum",
+  "dataDir": "visum",
+  "pvcs": [
+    {"name": "visum-data", "mountPath": "/live/visum", "readOnly": false}
+  ],
+  "env": []
+}

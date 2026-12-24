@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: visum
+  namespace: visum
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: visum
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
